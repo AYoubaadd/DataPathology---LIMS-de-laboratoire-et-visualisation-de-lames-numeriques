@@ -1,0 +1,156 @@
+import fs from "fs";
+import path from "path";
+import sharp from "sharp";
+import crypto from "crypto";
+import { NextResponse } from "next/server";
+import { TILES_DIR, UPLOADS_DIR } from "../_lib/storage";
+import { fmtBytes, setSlide, slidePublic } from "../_lib/slides-store";
+import { tryOpenSlidePreview } from "../_lib/openslide";
+import { pipeline } from "stream/promises";
+import { Readable } from "stream";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+// ===============================
+// 📁 Formats
+// ===============================
+const WSI_FORMATS = [".svs", ".ndpi", ".mrxs", ".scn"];
+const IMAGE_FORMATS = [".png", ".jpg", ".jpeg", ".tif", ".tiff"];
+
+// ⚠️ limite sécurité sharp
+const MAX_SAFE_SHARP_SIZE = 20 * 1024 * 1024; // 20MB
+
+export async function POST(request) {
+  try {
+    const form = await request.formData();
+    const file = form.get("slide");
+
+    if (!file || typeof file === "string") {
+      return NextResponse.json({ error: "No file received" }, { status: 400 });
+    }
+
+    const ext = path.extname(file.name).toLowerCase();
+
+    if (![...WSI_FORMATS, ...IMAGE_FORMATS].includes(ext)) {
+      return NextResponse.json(
+        { error: `File type not supported: ${ext}` },
+        { status: 400 }
+      );
+    }
+
+    // ===============================
+    // 🔐 Génération ID
+    // ===============================
+    const id = crypto.randomUUID();
+
+    const safeBase = path
+      .basename(file.name, ext)
+      .replace(/[^a-zA-Z0-9._-]/g, "_")
+      .slice(0, 40);
+
+    const filename = `${id}_${safeBase}${ext}`;
+    const filepath = path.join(UPLOADS_DIR, filename);
+
+    // ===============================
+    // 🚀 Upload STREAM (anti crash RAM)
+    // ===============================
+    const stream = Readable.fromWeb(file.stream());
+    const writeStream = fs.createWriteStream(filepath);
+
+    await pipeline(stream, writeStream);
+
+    // ===============================
+    // 📊 Infos fichier
+    // ===============================
+    const stats = fs.statSync(filepath);
+
+    const slide = {
+      id,
+      name: file.name,
+      filename,
+      size: fmtBytes(stats.size),
+      stain: "H&E",
+      mag: "40×",
+      scanner: "Unknown",
+      seed: Math.floor(Math.random() * 9999),
+      demo: false,
+      uploadedAt: new Date().toISOString(),
+      tileUrl: null,
+      imageUrl: null,
+      viewMode: "unknown",
+      metadata: null,
+      message: null,
+    };
+
+    // ===============================
+    // 🧬 CAS 1 : WSI (SVS, NDPI…)
+    // ===============================
+    if (WSI_FORMATS.includes(ext)) {
+      const preview = await tryOpenSlidePreview(filepath, id);
+
+      if (preview.opened) {
+        slide.tileUrl = preview.tileUrl;
+        slide.imageUrl = preview.imageUrl;
+        slide.viewMode = preview.dziReady ? "dzi" : "svs";
+        slide.metadata = preview.metadata;
+        slide.message = preview.message;
+      } else {
+        slide.viewMode = "error";
+        slide.message = preview.message;
+      }
+    }
+
+    // ===============================
+    // 🖼️ CAS 2 : Images normales
+    // ===============================
+    else if (IMAGE_FORMATS.includes(ext)) {
+      if (stats.size < MAX_SAFE_SHARP_SIZE) {
+        try {
+          const outDir = path.join(TILES_DIR, id);
+          fs.mkdirSync(outDir, { recursive: true });
+
+          const outPath = path.join(outDir, "preview.jpg");
+
+          await sharp(filepath)
+            .resize(2000, 2000, { fit: "inside" })
+            .jpeg({ quality: 85 })
+            .toFile(outPath);
+
+          slide.imageUrl = `/tiles/${id}/preview.jpg`;
+          slide.viewMode = "image";
+        } catch (err) {
+          slide.imageUrl = `/uploads/${filename}`;
+          slide.viewMode = "image";
+          slide.message = "Preview generation failed.";
+        }
+      } else {
+        // 🔥 fichier trop grand → pas de sharp
+        slide.imageUrl = `/uploads/${filename}`;
+        slide.viewMode = "image";
+        slide.message = "Large image - preview disabled for safety.";
+      }
+    }
+
+    // ===============================
+    // 💾 stockage
+    // ===============================
+    await setSlide(id, slide);
+
+    return NextResponse.json({
+      success: true,
+      slide: slidePublic(slide),
+      viewMode: slide.viewMode,
+      tileUrl: slide.tileUrl,
+      imageUrl: slide.imageUrl,
+      metadata: slide.metadata,
+      message: slide.message,
+    });
+
+  } catch (error) {
+    return NextResponse.json(
+      { error: error.message || "Upload failed" },
+      { status: 500 }
+    );
+  }
+}

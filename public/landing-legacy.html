@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataPathology – Diagnostics & Biomarkers AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --blue:#2563eb;--blue2:#1d4ed8;--blue3:#dbeafe;--blue4:#eff6ff;
+  --purple:#7c3aed;--purple2:#5b21b6;--purple3:#ede9fe;
+  --green:#059669;--green3:#d1fae5;
+  --text:#0f1117;--text2:#374151;--text3:#6b7280;--text4:#9ca3af;
+  --bg:#ffffff;--bg2:#f9fafb;--bg3:#f3f4f6;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.10);
+  --font:'DM Sans',sans-serif;--serif:'Playfair Display',serif;--mono:'DM Mono',monospace;
+  --shadow:0 4px 24px rgba(0,0,0,0.07);--shadow2:0 8px 40px rgba(0,0,0,0.10);
+  --radius:12px;--radius2:18px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);color:var(--text);background:var(--bg);overflow-x:hidden;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:62px;display:flex;align-items:center;padding:0 40px;gap:0;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nav-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--blue2));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(37,99,235,0.3);}
+.nav-logo-name{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--text);}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:28px;}
+.nav-link{font-size:13px;color:var(--text3);text-decoration:none;font-weight:500;transition:color .2s;}
+.nav-link:hover{color:var(--blue);}
+.nav-cta{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;transition:background .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(37,99,235,0.25);}
+.nav-cta:hover{background:var(--blue2);}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 40px 60px;text-align:center;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%, #eff6ff 0%, #eff6ff 40%, #ffffff 100%);z-index:0;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;z-index:0;opacity:0.5;}
+.hero-content{position:relative;z-index:1;max-width:820px;}
+
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:var(--blue3);border:1px solid rgba(13,110,253,0.2);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--blue);font-family:var(--mono);font-weight:500;margin-bottom:28px;}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse2 2s infinite;}
+
+.hero-title{font-family:var(--serif);font-size:clamp(42px,6vw,72px);font-weight:600;line-height:1.1;letter-spacing:-1px;color:var(--text);margin-bottom:10px;}
+.hero-title span{background:linear-gradient(135deg,var(--blue),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-subtitle{font-family:var(--serif);font-size:clamp(18px,2.5vw,26px);font-weight:400;font-style:italic;color:var(--text2);margin-bottom:28px;}
+.hero-desc{font-size:16px;color:var(--text3);line-height:1.7;max-width:600px;margin:0 auto 44px;}
+
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;}
+.btn-primary{background:var(--blue);color:#fff;border:none;border-radius:var(--radius);padding:14px 32px;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(37,99,235,0.35);transition:all .2s;text-decoration:none;}
+.btn-primary:hover{background:var(--blue2);transform:translateY(-1px);box-shadow:0 6px 28px rgba(37,99,235,0.4);}
+.btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 28px;font-size:15px;font-weight:500;font-family:var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow);transition:all .2s;text-decoration:none;}
+.btn-secondary:hover{border-color:var(--blue);color:var(--blue);background:var(--blue4);}
+
+.hero-stats{display:flex;align-items:center;justify-content:center;gap:36px;margin-top:56px;flex-wrap:wrap;}
+.hero-stat{text-align:center;}
+.hero-stat-val{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--text);}
+.hero-stat-key{font-size:12px;color:var(--text3);margin-top:2px;}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text4);font-size:11px;font-family:var(--mono);z-index:1;}
+.scroll-arrow{width:20px;height:20px;border-right:1.5px solid var(--text4);border-bottom:1.5px solid var(--text4);transform:rotate(45deg);animation:scrollbounce 1.6s infinite;}
+
+/* ── SECTION BASE ── */
+section{padding:90px 40px;}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--blue);font-family:var(--mono);font-weight:500;margin-bottom:12px;}
+.section-title{font-family:var(--serif);font-size:clamp(28px,3.5vw,42px);font-weight:600;color:var(--text);line-height:1.2;margin-bottom:16px;}
+.section-desc{font-size:16px;color:var(--text3);line-height:1.7;max-width:620px;}
+.section-center{text-align:center;display:flex;flex-direction:column;align-items:center;}
+
+/* ── CAPABILITIES ── */
+.capabilities{background:var(--bg);}
+.caps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:56px;max-width:1100px;margin-left:auto;margin-right:auto;}
+.cap-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius2);padding:28px;transition:border-color .2s,box-shadow .2s;}
+.cap-card:hover{border-color:var(--blue);box-shadow:var(--shadow);}
+.cap-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.cap-icon.blue{background:var(--blue3);}
+.cap-icon.purple{background:var(--purple3);}
+.cap-icon.green{background:var(--green3);}
+.cap-title{font-size:16px;font-weight:600;margin-bottom:8px;color:var(--text);}
+.cap-desc{font-size:13px;color:var(--text3);line-height:1.65;}
+.cap-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;}
+.cap-tag{font-size:10px;font-family:var(--mono);background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:3px 8px;color:var(--text3);}
+
+/* ── STANDARDS ── */
+.standards{background:var(--bg2);}
+.standards-inner{max-width:1100px;margin:0 auto;}
+.standards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:48px;}
+.std-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s;}
+.std-card:hover{border-color:var(--blue);}
+.std-top{display:flex;align-items:center;gap:10px;}
+.std-badge{font-size:10px;font-family:var(--mono);font-weight:500;padding:3px 9px;border-radius:5px;background:var(--blue3);color:var(--blue);white-space:nowrap;}
+.std-badge.green{background:var(--green3);color:var(--green);}
+.std-badge.purple{background:var(--purple3);color:var(--purple);}
+.std-badge.amber{background:#fef3c7;color:#d97706;}
+.std-name{font-size:14px;font-weight:600;color:var(--text);}
+.std-desc{font-size:12px;color:var(--text3);line-height:1.6;}
+.std-status{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text4);font-family:var(--mono);}
+.std-dot{width:6px;height:6px;border-radius:50%;}
+.std-dot.active{background:var(--green);}
+.std-dot.review{background:#d97706;}
+.std-dot.planned{background:var(--text4);}
+
+/* ── PUBLICATIONS ── */
+.publications{background:var(--bg);}
+.pubs-inner{max-width:1100px;margin:0 auto;}
+.pubs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:48px;}
+.pub-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:border-color .2s,box-shadow .2s;cursor:pointer;}
+.pub-card:hover{border-color:var(--blue);box-shadow:var(--shadow);}
+.pub-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.pub-journal{font-size:10px;font-family:var(--mono);background:var(--blue3);color:var(--blue);border-radius:5px;padding:2px 8px;font-weight:500;}
+.pub-year{font-size:10px;color:var(--text4);font-family:var(--mono);}
+.pub-type{font-size:10px;font-family:var(--mono);color:var(--text4);background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:2px 7px;}
+.pub-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:8px;}
+.pub-authors{font-size:12px;color:var(--text3);margin-bottom:10px;}
+.pub-abstract{font-size:12px;color:var(--text3);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.pub-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
+.pub-metrics{display:flex;gap:12px;}
+.pub-metric{font-size:10px;color:var(--text4);font-family:var(--mono);}
+.pub-metric strong{color:var(--text2);}
+.pub-link{font-size:11px;color:var(--blue);font-family:var(--mono);text-decoration:none;display:flex;align-items:center;gap:4px;}
+.pub-link:hover{text-decoration:underline;}
+
+/* ── CTA ── */
+.cta-section{background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%);padding:90px 40px;text-align:center;}
+.cta-inner{max-width:680px;margin:0 auto;}
+.cta-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:5px 14px;font-size:11px;color:#fff;font-family:var(--mono);margin-bottom:28px;}
+.cta-title{font-family:var(--serif);font-size:clamp(28px,4vw,48px);font-weight:600;color:#fff;line-height:1.15;margin-bottom:16px;}
+.cta-desc{font-size:16px;color:rgba(255,255,255,0.8);line-height:1.7;margin-bottom:40px;}
+.btn-white{background:#fff;color:var(--blue);border:none;border-radius:var(--radius);padding:15px 36px;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 24px rgba(0,0,0,0.18);transition:all .2s;text-decoration:none;}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.25);}
+.btn-outline-white{background:transparent;color:#fff;border:2px solid rgba(255,255,255,0.5);border-radius:var(--radius);padding:14px 28px;font-size:15px;font-weight:500;font-family:var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s;text-decoration:none;}
+.btn-outline-white:hover{background:rgba(255,255,255,0.12);border-color:#fff;}
+
+/* ── FOOTER ── */
+footer{background:var(--text);color:rgba(255,255,255,0.6);padding:40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.footer-logo{display:flex;align-items:center;gap:8px;}
+.footer-logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.footer-logo-name{font-family:var(--serif);font-size:15px;color:#fff;}
+.footer-links{display:flex;gap:20px;}
+.footer-link{font-size:12px;color:rgba(255,255,255,0.5);text-decoration:none;}
+.footer-link:hover{color:#fff;}
+.footer-copy{font-size:11px;font-family:var(--mono);}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse2{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(0.8);}}
+@keyframes scrollbounce{0%,100%{transform:rotate(45deg) translateY(0);}50%{transform:rotate(45deg) translateY(6px);}}
+@keyframes fadeup{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.fadeup{animation:fadeup .7s ease both;}
+.fadeup-1{animation-delay:.1s;}
+.fadeup-2{animation-delay:.22s;}
+.fadeup-3{animation-delay:.34s;}
+.fadeup-4{animation-delay:.46s;}
+
+/* responsive */
+@media(max-width:700px){
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .hero,.pipeline,section{padding:80px 20px;}
+  .cta-section{padding:70px 20px;}
+  footer{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 18 18" fill="none" width="18" height="18">
+        <circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="1.4"/>
+        <circle cx="9" cy="9" r="3" fill="#fff" opacity="0.9"/>
+        <path d="M9 2v2M9 14v2M2 9h2M14 9h2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M4.5 4.5l1.2 1.2M12.3 12.3l1.2 1.2M4.5 13.5l1.2-1.2M12.3 5.7l1.2-1.2" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">DataPathology</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="#capabilities">Platform</a>
+    <a class="nav-link" href="#standards">Standards</a>
+    <a class="nav-link" href="#publications">Publications</a>
+  </div>
+  <a class="nav-cta" href="/login">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5,3 19,12 5,21"/></svg>
+    Connexion
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge fadeup"><span class="hero-badge-dot"></span> AI-Powered Computational Pathology Platform</div>
+    <h1 class="hero-title fadeup fadeup-1">DataPathology<br><span>Diagnostics & Biomarkers AI</span></h1>
+    <p class="hero-subtitle fadeup fadeup-2">Whole-Slide Intelligence for Precision Oncology</p>
+    <p class="hero-desc fadeup fadeup-3">Precision QC, Diagnostics & Biomarkers AI
+
+Automated slide-level QC and advanced machine-learning models for mutation prediction and HRD scoring from H&E whole-slide images-built on TRIPOD+AI reporting standards, aligned with FDA guidance, and validated on Moroccan and TCGA cohorts.</p>
+    <div class="hero-actions fadeup fadeup-4">
+      <a class="btn-primary" href="/app">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5,3 19,12 5,21"/></svg>
+        Start Analysis
+      </a>
+      <a class="btn-secondary" href="#publications">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+        View Publications
+      </a>
+    </div>
+    <div class="hero-stats fadeup">
+      <div class="hero-stat">
+        <div class="hero-stat-val">>0.92 </div>
+        <div class="hero-stat-key">Validation AUC (BRCA & EGFR)</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">≥42</div>
+        <div class="hero-stat-key">HRD threshold (LOH+TAI+LST)</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">40×</div>
+        <div class="hero-stat-key">Max magnification</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">Moroccan</div>
+        <div class="hero-stat-key">Annasr Pathology Center</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+   
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section class="capabilities" id="capabilities">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-center">
+      <div class="section-label">Platform Capabilities</div>
+      <h2 class="section-title">End-to-end WSI analysis</h2>
+      <p class="section-desc">From raw SVS upload to clinical-grade report — all within a single interface.</p>
+    </div>
+    <div class="caps-grid">
+      <div class="cap-card">
+        <div class="cap-icon blue">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="3"/></svg>
+        </div>
+        <div class="cap-title">WSI Viewer and Quality Control — OpenSeadragon</div>
+        <div class="cap-desc">Full pyramid zoom from 1× to 40× on real SVS, TIFF, NDPI, PNG files. Pan, zoom, annotate at any magnification with hardware-accelerated rendering.<br>
+          Automated quality assessment of WSI using hybrid AI and computer vision algorithms. Detect blur, focus issues, artifacts, and low-contrast regions in real time.
+        </div>
+        <div class="cap-tags"><span class="cap-tag">OpenSeadragon 4.1</span><span class="cap-tag">DZI tiles</span><span class="cap-tag">SVS</span><span class="cap-tag">TIFF</span></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon purple">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        </div>
+        <div class="cap-title">Mutation Prediction</div>
+        <div class="cap-desc">CLAM-SB attention-based MIL model with ResNet-50 feature extractor. Classifies BRCA 1/2 and EGFR status with patch-level confidence heatmap.</div>
+        <div class="cap-tags"><span class="cap-tag">CLAM-SB</span><span class="cap-tag">ResNet-50</span><span class="cap-tag">MIL</span><span class="cap-tag">AUC 0.98</span></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon purple">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="cap-title">HRD Scoring</div>
+        <div class="cap-desc">Computes LOH, TAI and LST genomic scar scores. Threshold ≥42 = HRD Positive. Includes TMB, CNA events, COSMIC Signature 3, and clinical interpretation.</div>
+        <div class="cap-tags"><span class="cap-tag">LOH</span><span class="cap-tag">TAI</span><span class="cap-tag">LST</span><span class="cap-tag">Signature 3</span></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon green">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div class="cap-title">QuPath-style Annotations</div>
+        <div class="cap-desc">Rectangle, ellipse, polygon and measurement tools. Annotations are stored with class labels (tumor, stroma, necrosis, normal) and exported to the PDF report.</div>
+        <div class="cap-tags"><span class="cap-tag">Rectangle</span><span class="cap-tag">Ellipse</span><span class="cap-tag">Polygon</span><span class="cap-tag">Measure</span></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon blue">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="cap-title">PDF Report Generator</div>
+        <div class="cap-desc">Professional pathology reports with BRCA verdict, HRD scorecard, patch-level table, annotations, tissue statistics and clinical interpretation — downloadable PDF.</div>
+        <div class="cap-tags"><span class="cap-tag">PDFKit</span><span class="cap-tag">BRCA</span><span class="cap-tag">HRD</span><span class="cap-tag">Annotations</span></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon green">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <div class="cap-title">Stain Normalization</div>
+        <div class="cap-desc">Real-time Hematoxylin/Eosin/Brightness/Contrast sliders. Heatmap, patch grid and annotation layers independently toggled for full visual control.</div>
+        <div class="cap-tags"><span class="cap-tag">Hematoxylin</span><span class="cap-tag">Eosin</span><span class="cap-tag">Heatmap</span><span class="cap-tag">Layers</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STANDARDS -->
+<section class="standards" id="standards">
+  <div class="standards-inner">
+    <div class="section-center">
+      <div class="section-label">Regulatory & Quality Standards</div>
+      <h2 class="section-title">Built to international norms</h2>
+      <p class="section-desc">DataPathology is designed in alignment with TRIPOD+AI, FDA guidance on AI/ML-based Software as a Medical Device, and ISO standards for in vitro diagnostics.</p>
+    </div>
+    <div class="standards-grid">
+      <div class="std-card">
+        <div class="std-top">
+          <span class="std-badge">TRIPOD+AI</span>
+        </div>
+        <div class="std-name">TRIPOD+AI Reporting</div>
+        <div class="std-desc">Transparent Reporting of a multivariable prediction model for Individual Prognosis or Diagnosis — extended for AI/ML models in clinical research.</div>
+        <div class="std-status"><span class="std-dot active"></span> Compliant</div>
+      </div>
+      <div class="std-card">
+        <div class="std-top">
+          <span class="std-badge amber">FDA AI/ML SaMD</span>
+        </div>
+        <div class="std-name">FDA AI/ML Guidance</div>
+        <div class="std-desc">Aligned with FDA's Action Plan for AI/ML-based Software as a Medical Device (SaMD). Pre-submission framework documentation in progress.</div>
+        <div class="std-status"><span class="std-dot review"></span> Under review</div>
+      </div>
+      <div class="std-card">
+        <div class="std-top">
+          <span class="std-badge green">ISO 13485</span>
+        </div>
+        <div class="std-name">ISO 13485 QMS</div>
+        <div class="std-desc">Quality Management System for medical devices. Development pipeline follows ISO 13485 design control requirements including risk management and verification.</div>
+        <div class="std-status"><span class="std-dot review"></span> In progress</div>
+      </div>
+      <div class="std-card">
+        <div class="std-top">
+          <span class="std-badge green">IVD Regulation</span>
+        </div>
+        <div class="std-name">EU IVDR 2017/746</div>
+        <div class="std-desc">European In Vitro Diagnostic Regulation compliance pathway assessment completed. Class C IVD pathway identified for BRCA companion diagnostic use.</div>
+        <div class="std-status"><span class="std-dot planned"></span> Planned</div>
+      </div>
+      <div class="std-card">
+        <div class="std-top">
+          <span class="std-badge purple">PROBAST</span>
+        </div>
+        <div class="std-name">PROBAST Risk of Bias</div>
+        <div class="std-desc">Prediction model Risk Of Bias ASsessment Tool applied to all model development stages. Bias assessment documented for BRCA and HRD prediction models.</div>
+        <div class="std-status"><span class="std-dot active"></span> Assessed</div>
+      </div>
+      <div class="std-card">
+        <div class="std-top">
+          <span class="std-badge">DICOM / HL7 FHIR</span>
+        </div>
+        <div class="std-name">Interoperability</div>
+        <div class="std-desc">DICOM WADO-RS compatibility for WSI integration with hospital PACS systems. HL7 FHIR R4 report export roadmap for EHR integration.</div>
+        <div class="std-status"><span class="std-dot planned"></span> Roadmap</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section class="publications" id="publications">
+  <div class="pubs-inner">
+    <div class="section-center">
+      <div class="section-label">Scientific Evidence</div>
+      <h2 class="section-title">Publications by the team</h2>
+      <p class="section-desc">DataPathology is built on peer-reviewed research in computational pathology for BRCA and HRD prediction from H&E whole-slide images of high-grade ovarian and breast cancer.</p>
+      <a href="https://scholar.google.com/citations?user=2w6ASrMAAAAJ&hl=fr" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;margin-bottom:8px;background:var(--blue3);border:1px solid rgba(37,99,235,0.25);border-radius:10px;padding:10px 20px;font-size:13px;font-weight:500;color:var(--blue);text-decoration:none;" onmouseover="this.style.background='#bfdbfe'" onmouseout="this.style.background='var(--blue3)'">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+        Full list on Google Scholar ↗
+      </a>
+    </div>
+    <div class="pubs-grid">
+
+      <div class="pub-card">
+        <div class="pub-meta"><span class="pub-journal">npj Breast Cancer</span><span class="pub-year">2025</span><span class="pub-type">Review</span></div>
+        <div class="pub-title">Computational pathology in breast cancer: optimizing molecular prediction through task-oriented AI models</div>
+        <div class="pub-authors">Frascarelli C., Venetis K., Marra A., … Fusco N. — citing Faycal, Idlahcen et al. (2024)</div>
+        <div class="pub-abstract">Review of task-oriented AI models for predicting molecular features — HR, HER2, Ki-67, BRCA-related status — directly from WSIs. Explicitly cites the self-supervised BRCA detection approach by Faycal T., Gaceb D., Belkadi C. &amp; Loubar B. on H&E breast cancer slides.</div>
+        <div class="pub-footer">
+          <div class="pub-metrics"><span class="pub-metric">Nature · Open access</span><span class="pub-metric">2025</span></div>
+          <a class="pub-link" href="https://www.nature.com/articles/s41523-025-00857-1" target="_blank">DOI ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-card">
+        <div class="pub-meta"><span class="pub-journal">IDDM 2024 (CEUR)</span><span class="pub-year">2024</span><span class="pub-type">Conference paper</span></div>
+        <div class="pub-title">A Self-Supervised Learning Approach for Detecting BRCA Mutations in Breast Cancer Histopathological Images</div>
+        <div class="pub-authors">Faycal T., Gaceb D., Belkadi C. &amp; Loubar B.</div>
+        <div class="pub-abstract">Self-supervised convolutional network trained on H&E slides from triple-negative breast cancer cases to predict BRCA mutational status without requiring full pixel-level annotation. The approach exploits contrastive pretraining and weakly supervised fine-tuning on whole-slide images.</div>
+        <div class="pub-footer">
+          <div class="pub-metrics"><span class="pub-metric">CEUR Vol. 3892</span><span class="pub-metric">pp. 183–195</span></div>
+          <a class="pub-link" href="https://scholar.google.com/citations?user=2w6ASrMAAAAJ&hl=fr" target="_blank">Scholar ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-card">
+        <div class="pub-meta"><span class="pub-journal">Modern Pathology</span><span class="pub-year">2023</span><span class="pub-type">Original research</span></div>
+        <div class="pub-title">Deep Learning for Detecting BRCA Mutations in High-Grade Ovarian Cancer Based on an Innovative Tumor Segmentation Method From Whole Slide Images</div>
+        <div class="pub-authors">Holsbeke C.V. et al. — OvarIA cohort (867 HGOC patients)</div>
+        <div class="pub-abstract">Deep learning classifier for BRCA1/2 somatic mutation prediction from HES-stained WSIs of HGOC. Constituted the OvarIA cohort (867 patients, 2 pathology departments). Innovative tumour segmentation prior to classification achieved best published performance, validated on external cohort.</div>
+        <div class="pub-footer">
+          <div class="pub-metrics"><span class="pub-metric">HGOC n=867</span><span class="pub-metric">External validation</span></div>
+          <a class="pub-link" href="https://www.modernpathology.org/article/S0893-3952(23)00209-0/fulltext" target="_blank">DOI ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-card">
+        <div class="pub-meta"><span class="pub-journal">Int. J. Mol. Sciences</span><span class="pub-year">2022</span><span class="pub-type">Methods</span></div>
+        <div class="pub-title">Deep-Learning to Predict BRCA Mutation and Survival from Digital H&E Slides of Epithelial Ovarian Cancer</div>
+        <div class="pub-authors">Piazza R. et al. — EOC cohort, attention MIL</div>
+        <div class="pub-abstract">Attention-based MIL applied to H&E slides of epithelial ovarian cancer for BRCA mutation and progression-free survival prediction. Heatmaps reveal tumour regions with highest model activation correlated to BRCA-mutated morphology (SET features, high mitotic index).</div>
+        <div class="pub-footer">
+          <div class="pub-metrics"><span class="pub-metric">MDPI OA</span><span class="pub-metric">EOC · PFS prediction</span></div>
+          <a class="pub-link" href="https://www.mdpi.com/1422-0067/23/19/11326" target="_blank">DOI ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-card">
+        <div class="pub-meta"><span class="pub-journal">PMC / Breast Cancer Research</span><span class="pub-year">2022</span><span class="pub-type">Original research</span></div>
+        <div class="pub-title">Deep learning identifies morphological patterns of homologous recombination deficiency in luminal breast cancers from whole slide images</div>
+        <div class="pub-authors">Valieris R. et al. — in-house luminal BC cohort (n=251)</div>
+        <div class="pub-abstract">Robust HRD prediction from WSI using bias-corrected deep learning on an in-house luminal breast cancer dataset. Identifies laminated fibrosis and clear tumour cells as HRD-associated morphological phenotypes. AUC 0.83 on homogeneous dataset after confounder correction.</div>
+        <div class="pub-footer">
+          <div class="pub-metrics"><span class="pub-metric">AUC 0.83</span><span class="pub-metric">Luminal BC n=251</span></div>
+          <a class="pub-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9798078/" target="_blank">PMC ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-card">
+        <div class="pub-meta"><span class="pub-journal">J. Clin. Oncology</span><span class="pub-year">2024</span><span class="pub-type">Deep learning · HRD</span></div>
+        <div class="pub-title">Deep learning artificial intelligence predicts homologous recombination deficiency and platinum response from histologic slides</div>
+        <div class="pub-authors">Bergstrom E.N. et al. — DeepHRD model</div>
+        <div class="pub-abstract">DeepHRD: multi-resolution weakly supervised deep learning for HRD prediction from H&E WSIs of breast and ovarian cancer. Trained with soft labels from HRD genomic scores. Predicts platinum response independently of BRCA mutation status. AUC 0.76 on external ovarian cohort.</div>
+        <div class="pub-footer">
+          <div class="pub-metrics"><span class="pub-metric">JCO 42:3550</span><span class="pub-metric">Platinum response</span></div>
+          <a class="pub-link" href="https://doi.org/10.1200/JCO.23.01436" target="_blank">DOI ↗</a>
+        </div>
+      </div>
+
+    </div>
+    <div style="text-align:center;margin-top:32px;">
+      <a href="https://scholar.google.com/citations?user=2w6ASrMAAAAJ&hl=fr" target="_blank" style="font-size:13px;color:var(--blue);text-decoration:none;font-family:var(--mono);display:inline-flex;align-items:center;gap:5px;">
+        View all publications on Google Scholar ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div class="cta-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+      Ready to use · No installation required
+    </div>
+    <h2 class="cta-title">Start your analysis now</h2>
+    <p class="cta-desc">Upload your SVS or TIFF slide, annotate regions of interest, run BRCA and HRD analysis, and download a full clinical-grade PDF report — in one unified workspace.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a class="btn-white" href="/app">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><polygon points="5,3 19,12 5,21"/></svg>
+        Open Analysis Platform
+      </a>
+      <a class="btn-outline-white" href="#publications">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Read the science
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <div class="footer-logo-icon">
+      <svg viewBox="0 0 18 18" fill="none" width="14" height="14"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="1.4"/><circle cx="9" cy="9" r="3" fill="#fff" opacity="0.9"/></svg>
+    </div>
+    <span class="footer-logo-name">DataPathology</span>
+  </div>
+  <div class="footer-links">
+    <a class="footer-link" href="#capabilities">Platform</a>
+    <a class="footer-link" href="#standards">Standards</a>
+    <a class="footer-link" href="#publications">Publications</a>
+    <a class="footer-link" href="/app">Analysis</a>
+  </div>
+  <div class="footer-copy">v2.5.0 · For research use only · Not FDA-cleared</div>
+</footer>
+
+</body>
+</html>

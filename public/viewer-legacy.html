@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGFR Viewer · DataPathology LIMS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F5F4FF;
+  --surface:#fff;
+  --surface-2:#F0EFFE;
+  --border:rgba(108,92,231,.1);
+  --border2:#EBEBF5;
+  --sidebar:#FFFFFF;
+  --sidebar2:#F7F6FF;
+  --sidebar3:#EEF3FE;
+  --primary:#2563eb;
+  --primary2:#5B8AF5;
+  --pink:#2563EB;
+  --blue:#2563EB;
+  --blue-light:#EEF3FE;
+  --teal:#06B6D4;
+  --neg:#059669;
+  --text:#17153A;
+  --text2:#6E6B8A;
+  --text3:#B0ADCC;
+  --shadow:0 2px 12px rgba(108,92,231,.08),0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:0 8px 32px rgba(108,92,231,.12),0 2px 8px rgba(0,0,0,.06);
+  --r:14px;--rs:10px;--rx:20px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:rgba(108,92,231,.2);border-radius:2px}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:54px;background:var(--surface);
+  border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;padding:0 20px 0 0;
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  box-shadow:0 1px 0 var(--border2),0 2px 8px rgba(0,0,0,.03);
+}
+.topbar-logo-area{
+  width:220px;min-width:220px;height:100%;
+  background:var(--surface);
+  border-right:1px solid var(--border2);
+  display:flex;align-items:center;padding:0 20px;
+  gap:10px;
+}
+.dp-gem{width:22px;height:22px;flex-shrink:0}
+.dp-wordmark{display:flex;align-items:baseline;gap:0;font-size:15px;letter-spacing:-.02em;line-height:1}
+.dp-wordmark .dp-data{color:var(--text);font-weight:700}
+.dp-wordmark .dp-path{color:var(--text2);font-weight:400}
+.topbar-breadcrumb{
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--text2);padding:0 20px;
+}
+.bc-sep{color:var(--text3);font-size:11px}
+.bc-cur{color:var(--text);font-weight:600}
+.wsi-badge{
+  padding:3px 10px;border-radius:var(--rx);
+  font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  background:rgba(108,92,231,.08);color:var(--blue);
+  border:1px solid rgba(108,92,231,.15);
+  font-family:'DM Mono',monospace;
+}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tb-icon{width:32px;height:32px;border-radius:9px;border:1px solid var(--border2);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);transition:.15s}
+.tb-icon:hover{background:var(--surface-2);color:var(--blue)}
+.tb-icon svg{width:15px;height:15px}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--brand-secondary));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:pointer}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:220px 1fr 302px;height:calc(100vh - 54px);margin-top:54px;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-platform{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.sb-logo{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.sb-wordmark .sb-data{font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.03em}
+.sb-wordmark .sb-path{font-size:18px;font-weight:300;color:var(--text2);letter-spacing:-.03em}
+.sb-tagline{font-size:10.5px;color:var(--text3);margin-top:2px}
+
+.sb-section{padding:18px 12px 6px}
+.sb-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:0 6px;margin-bottom:8px}
+.nav-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 10px;border-radius:9px;
+  font-size:12.5px;font-weight:500;color:var(--text2);
+  cursor:pointer;transition:.15s;margin-bottom:2px;user-select:none;
+}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:rgba(123,94,250,.08);color:var(--blue);font-weight:600}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:.15s}
+.nav-item.active .nav-dot{background:var(--teal);box-shadow:0 0 6px rgba(6,182,212,.5)}
+.nav-count{background:var(--blue);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:8px}
+
+.sb-divider{height:1px;background:var(--border2);margin:8px 12px}
+
+/* Patient card in sidebar */
+.sb-patient{margin:6px 12px;padding:12px;background:rgba(123,94,250,.04);border:1px solid rgba(123,94,250,.1);border-radius:var(--rs)}
+.sb-pt-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.sb-pt-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.sb-pt-id{font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);margin-bottom:8px}
+.sb-status{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:var(--rx);background:rgba(6,182,212,.1);font-size:9.5px;font-weight:600;color:var(--teal)}
+.sb-status-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Case info in sidebar */
+.sb-case{margin:6px 12px 12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border2);border-radius:var(--rs)}
+.sb-case-row{font-size:10px;color:var(--text2);margin-bottom:3.5px;display:flex;gap:6px}
+.sb-case-row:last-child{margin-bottom:0}
+.sb-case-row strong{color:var(--text);font-weight:600;font-family:'DM Mono',monospace;font-size:9.5px}
+
+.sb-spacer{flex:1}
+.sb-footer{padding:12px 18px;border-top:1px solid var(--border2);font-size:9px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ── WSI VIEWER ── */
+.viewer{position:relative;background:#14141E;overflow:hidden;display:flex;flex-direction:column}
+
+/* Floating toolbar */
+.viewer-tb{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  z-index:20;display:flex;align-items:center;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.8);border-radius:14px;
+  padding:5px 8px;gap:1px;
+  box-shadow:0 4px 24px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.1);
+}
+.tb-group{display:flex;align-items:center;gap:2px;padding:0 5px}
+.tb-group+.tb-group{border-left:1px solid rgba(0,0,0,.06)}
+.tb-btn{
+  height:28px;padding:0 10px;border-radius:8px;border:none;
+  background:transparent;font-family:'DM Sans',sans-serif;
+  font-size:11.5px;font-weight:500;color:#6E6B8A;cursor:pointer;
+  transition:.15s;display:flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.tb-btn:hover{background:rgba(123,94,250,.08);color:#2563eb}
+.tb-btn.active{background:rgba(123,94,250,.1);color:#2563eb;font-weight:600}
+.tb-btn.z-cur{background:linear-gradient(135deg,#2563eb,#5B8AF5);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(123,94,250,.3)}
+.tb-btn svg{width:12px;height:12px}
+.zoom-val{font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:#17153A;min-width:30px;text-align:center}
+
+/* Controls */
+.viewer-ctrls{
+  position:absolute;top:56px;left:12px;z-index:20;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.7);border-radius:var(--r);
+  padding:12px 13px;box-shadow:0 3px 16px rgba(0,0,0,.14);
+  width:174px;display:flex;flex-direction:column;gap:12px;
+}
+.ctrl-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6E6B8A;margin-bottom:4px}
+.ctrl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ctrl-val{font-size:10px;font-family:'DM Mono',monospace;color:#17153A;font-weight:600}
+input[type=range]{width:100%;height:3px;border-radius:2px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#2563eb var(--pct,70%),#E2DFFF var(--pct,70%));cursor:pointer;outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:2.5px solid #2563eb;box-shadow:0 1px 4px rgba(123,94,250,.25)}
+
+/* Slide area */
+.slide-wrap{flex:1;position:relative;overflow:hidden;cursor:crosshair;background:#fff}
+.slide-stage{
+  position:absolute;top:50%;left:50%;
+  transform-origin:center center;
+  transform:translate(-50%,-50%) scale(1);
+  transition:transform .08s ease;
+  line-height:0;
+}
+.slide-img,.heatmap-img{
+  display:block;
+  width:620px;height:auto;
+  user-select:none;pointer-events:none;
+  transition:opacity .3s ease;
+}
+.heatmap-img{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  opacity:0;mix-blend-mode:multiply;
+}
+
+/* Info bar */
+.viewer-bar{
+  position:absolute;bottom:0;left:0;right:0;height:28px;
+  background:rgba(10,10,20,.88);backdrop-filter:blur(8px);
+  display:flex;align-items:center;padding:0 14px;gap:16px;
+  font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);
+}
+.vi{display:flex;align-items:center;gap:4px}
+.vi b{color:rgba(255,255,255,.82);font-weight:400}
+.vsep{width:1px;height:10px;background:rgba(255,255,255,.08)}
+.scalebar{position:absolute;bottom:36px;right:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sb-line{width:52px;height:3px;background:#fff;border-left:2px solid #fff;border-right:2px solid #fff;border-top:2px solid #fff}
+.sb-lbl{font-size:9px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.75)}
+.hm-legend{position:absolute;bottom:36px;left:12px;background:rgba(10,10,20,.78);border-radius:8px;padding:7px 9px;opacity:0;pointer-events:none;transition:opacity .25s}
+.hm-legend.show{opacity:1;pointer-events:all}
+.hm-grad{width:108px;height:7px;border-radius:4px;background:linear-gradient(to right,#0000ff,#00ffff,#00ff00,#ffff00,#ff0000);margin-bottom:3px}
+.hm-lbls{display:flex;justify-content:space-between;font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.55)}
+
+/* ── AI PANEL ── */
+.ai-panel{
+  background:var(--bg);border-left:1px solid var(--border2);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+.ai-sec{padding:12px 14px;border-bottom:1px solid var(--border2)}
+.ai-sec-hd{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+
+/* Launch button */
+.launch-btn{
+  width:100%;padding:11px 16px;border:none;border-radius:var(--rs);
+  background:linear-gradient(135deg,#2563eb 0%,#5B8AF5 100%);
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:700;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 3px 12px rgba(123,94,250,.32);letter-spacing:.01em;
+}
+.launch-btn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(123,94,250,.42)}
+.launch-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.launch-btn svg{width:13px;height:13px}
+
+/* Pipeline (compact — no steps) */
+.pipe-bar-wrap{margin-top:2px}
+.pipe-bar{height:5px;background:var(--border2);border-radius:3px;overflow:hidden}
+.pipe-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--brand-secondary));border-radius:3px;width:0%;transition:width .5s ease}
+.pipe-status{font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);margin-top:5px;min-height:15px}
+
+/* Prediction */
+.pred-card{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:10px}
+.pred-badge{padding:4px 14px;border-radius:var(--rx);font-size:10.5px;font-weight:800;letter-spacing:.05em}
+.pred-badge.pos{background:rgba(37,99,235,.08);color:var(--blue);border:1px solid rgba(37,99,235,.2)}
+.pred-badge.neg{background:rgba(5,150,105,.08);color:var(--neg);border:1px solid rgba(5,150,105,.2)}
+
+/* Gauge */
+.gauge-wrap{position:relative;width:116px;height:116px}
+.gauge-wrap svg{width:116px;height:116px}
+.gauge-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1}
+.gauge-num{font-size:26px;font-weight:800;color:var(--text);letter-spacing:-.03em}
+.gauge-sub{font-size:9px;color:var(--text2);margin-top:3px;font-weight:500}
+.gauge-ci{font-size:10px;color:var(--text2);text-align:center}
+.gauge-ci strong{font-family:'DM Mono',monospace;color:var(--text);font-size:10px}
+.pred-ts{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;text-align:center}
+
+/* Metrics */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mc{background:var(--surface);border-radius:var(--rs);padding:10px 12px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.mc-val{font-size:20px;font-weight:800;color:var(--text);font-family:'DM Mono',monospace;line-height:1;margin-bottom:2px}
+.mc-val.p{color:var(--blue)}
+.mc-val.t{color:var(--teal)}
+.mc-lbl{font-size:9.5px;color:var(--text2)}
+
+/* Patches */
+.patches-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.patch-item{border-radius:7px;overflow:hidden;position:relative;cursor:pointer;background:#F0D8E8;aspect-ratio:1;transition:.15s}
+.patch-item:hover{transform:scale(1.06)}
+.patch-item.sel{outline:2px solid var(--blue);outline-offset:1px}
+.patch-item img{width:100%;height:100%;display:block;object-fit:cover;filter:saturate(1.3) hue-rotate(-15deg) brightness(1.05)}
+.patch-item canvas{width:100%;height:100%;display:block}
+.patch-attn{position:absolute;bottom:2px;right:2px;background:rgba(0,0,0,.7);color:#fff;font-size:7.5px;font-family:'DM Mono',monospace;padding:1px 3px;border-radius:3px;font-weight:600}
+
+/* Patch info */
+.pi-card{background:var(--surface);border-radius:var(--rs);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden}
+.pi-row{display:flex;justify-content:space-between;align-items:center;padding:5.5px 11px;border-bottom:1px solid var(--border2);font-size:10.5px}
+.pi-row:last-child{border-bottom:none}
+.pi-k{color:var(--text2)}
+.pi-v{font-family:'DM Mono',monospace;color:var(--text);font-size:10px}
+
+/* History */
+.hist-item{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--surface);border-radius:var(--rs);margin-bottom:6px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:.15s}
+.hist-item:last-child{margin-bottom:0}
+.hist-item:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.hist-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.hist-info{flex:1}
+.hist-model{font-size:11px;font-weight:600;color:var(--text)}
+.hist-date{font-size:9.5px;color:var(--text2);font-family:'DM Mono',monospace}
+.hist-score{font-size:13px;font-weight:800;font-family:'DM Mono',monospace}
+
+/* Export button */
+.export-btn{width:100%;padding:9px;border:1px solid rgba(123,94,250,.25);border-radius:var(--rs);background:rgba(123,94,250,.05);color:var(--blue);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.export-btn:hover{background:rgba(123,94,250,.1);border-color:rgba(123,94,250,.4)}
+.export-btn svg{width:13px;height:13px}
+.export-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sub-action-btn{width:100%;padding:9px 10px;border:1px solid var(--border2);border-radius:var(--rs);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.sub-action-btn:hover{background:var(--surface-2);border-color:rgba(123,94,250,.25);color:var(--blue)}
+.sub-action-btn svg{width:13px;height:13px}
+
+/* ── REPORT MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(8,6,24,.72);backdrop-filter:blur(12px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.35);width:680px;max-height:86vh;overflow-y:auto;transform:scale(.96) translateY(14px);transition:transform .25s}
+.overlay.open .modal{transform:scale(1) translateY(0)}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:rgba(123,94,250,.2);border-radius:2px}
+.modal-hdr{padding:18px 22px;border-bottom:1px solid #EEE;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.modal-title{font-size:14px;font-weight:700;color:#17153A}
+.modal-close{width:28px;height:28px;border-radius:7px;border:1px solid #EEE;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6E6B8A;font-size:14px}
+.modal-close:hover{background:#F5F4FF}
+.share-modal{width:520px}
+.share-body{padding:22px 24px 24px}
+.share-copy{font-size:12px;line-height:1.6;color:var(--text2);margin-bottom:16px}
+.doctor-list{display:flex;flex-direction:column;gap:10px}
+.doctor-option{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid var(--border2);border-radius:12px;background:#fff;cursor:pointer;transition:.15s}
+.doctor-option:hover{border-color:rgba(123,94,250,.35);background:#F8F6FF}
+.doctor-option input{margin-top:2px;accent-color:var(--blue)}
+.doctor-meta{display:flex;flex-direction:column;gap:3px}
+.doctor-name{font-size:12.5px;font-weight:700;color:var(--text)}
+.doctor-role{font-size:10.5px;color:var(--text2)}
+.doctor-mail{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3)}
+.share-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.share-cancel,.share-confirm{height:40px;padding:0 16px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.share-cancel{border:1px solid var(--border2);background:#fff;color:var(--text2)}
+.share-cancel:hover{background:#F7F6FF;color:var(--text)}
+.share-confirm{border:none;background:linear-gradient(135deg,#2563eb,#5B8AF5);color:#fff;box-shadow:0 6px 18px rgba(123,94,250,.24)}
+.share-confirm:hover{transform:translateY(-1px)}
+.share-feedback{margin-top:14px;font-size:11px;font-weight:600;color:var(--neg);min-height:16px}
+.form-modal{width:640px}
+.form-body{padding:22px 24px 24px}
+.form-copy{font-size:12px;line-height:1.6;color:var(--text2);margin-bottom:18px}
+.report-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1 / -1}
+.field label{font-size:11px;font-weight:700;color:var(--text)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border2);border-radius:12px;padding:11px 12px;background:#fff;color:var(--text);font:inherit;transition:.15s;outline:none}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(123,94,250,.45);box-shadow:0 0 0 3px rgba(123,94,250,.08)}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.form-cancel,.form-save{height:40px;padding:0 16px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.form-cancel{border:1px solid var(--border2);background:#fff;color:var(--text2)}
+.form-cancel:hover{background:#F7F6FF;color:var(--text)}
+.form-save{border:none;background:linear-gradient(135deg,#2563eb,#5B8AF5);color:#fff;box-shadow:0 6px 18px rgba(123,94,250,.24)}
+.form-save:hover{transform:translateY(-1px)}
+.form-feedback{margin-top:14px;font-size:11px;font-weight:600;color:var(--neg);min-height:16px}
+
+/* Report */
+.rpt{padding:22px 26px;font-family:'DM Sans',sans-serif}
+.rpt-brand{display:flex;align-items:center;gap:9px;margin-bottom:18px}
+.rpt-brand-name{font-size:16px;font-weight:800;color:#17153A;letter-spacing:-.02em}
+.rpt-brand-name span{color:var(--pink)}
+.rpt-brand-sub{font-size:10px;color:#6E6B8A}
+.rpt-title{font-size:15px;font-weight:800;text-align:center;color:#17153A;margin-bottom:3px}
+.rpt-sub{font-size:11px;text-align:center;color:#6E6B8A;margin-bottom:18px}
+.rpt-meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;background:#F7F6FF;border-radius:10px;padding:12px 16px;margin-bottom:18px;border:1px solid #EEE}
+.rpt-mr{display:flex;gap:5px;font-size:10.5px}
+.rpt-mk{color:#6E6B8A;min-width:70px}
+.rpt-mv{color:#17153A;font-weight:600;font-family:'DM Mono',monospace;font-size:10px}
+.rpt-sec{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:4px;margin:16px 0 10px}
+.rpt-result-box{border:1.5px solid var(--blue);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;background:rgba(37,99,235,.03)}
+.rpt-rl{font-size:10px;color:#6E6B8A;margin-bottom:2px}
+.rpt-rs{font-size:30px;font-weight:900;color:var(--blue);font-family:'DM Mono',monospace;line-height:1}
+.rpt-rc{font-size:13px;font-weight:800;color:var(--blue);margin-top:4px}
+.rpt-rci{font-size:10px;color:#6E6B8A;margin-top:3px}
+.rpt-table{width:100%;border-collapse:collapse;font-size:11px}
+.rpt-table th{text-align:left;padding:7px 10px;background:linear-gradient(135deg,var(--blue),var(--brand-secondary));color:#fff;font-weight:700;font-size:10.5px}
+.rpt-table th:first-child{border-radius:7px 0 0 0}
+.rpt-table th:last-child{border-radius:0 7px 0 0}
+.rpt-table td{padding:7px 10px;border-bottom:1px solid #EEE;color:#17153A}
+.rpt-table tr:nth-child(even) td{background:#F7F6FF}
+.mono{font-family:'DM Mono',monospace;font-size:10px}
+.rpt-note{font-size:11px;color:#17153A;line-height:1.75;padding:10px 13px;background:#F7F6FF;border-radius:9px;border:1px solid #EEE}
+.rpt-footer{margin-top:16px;padding-top:12px;border-top:1px solid #EEE;font-size:9.5px;color:#B0ADCC;text-align:center}
+.rpt-print{width:100%;padding:9px;border:none;border-radius:var(--rs);background:linear-gradient(135deg,var(--blue),var(--brand-secondary));color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px}
+
+/* Animations */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <a href="#" onclick="history.back()" style="text-decoration:none">
+  <button class="launch-btn" id="launchBtn" >Retour</button>
+    </a>
+</div>
+
+<!-- ══ APP ══ -->
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+
+
+    
+
+    <div class="sb-divider"></div>
+
+    <div style="padding:10px 12px 6px">
+      <div class="sb-label">Patient actif</div>
+    </div>
+    <div class="sb-patient">
+      <div class="sb-pt-name">Mme. F. Z. Idrissi</div>
+      <div class="sb-pt-id">PT-2024-0847</div>
+      <div class="sb-status"><span class="sb-status-dot"></span>Analyse en cours</div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div style="padding:10px 12px 6px">
+      <div class="sb-label">Cas actif</div>
+    </div>
+    <div class="sb-case">
+      <div class="sb-case-row">WSI&nbsp;<strong>JM24120697</strong></div>
+      <div class="sb-case-row">Type&nbsp;<strong>NSCLC · Adénocarcinome</strong></div>
+      <div class="sb-case-row">Prélèv.&nbsp;<strong>Biopsie poumon</strong></div>
+      <div class="sb-case-row">Scanner&nbsp;<strong>Aperio GT450 DX</strong></div>
+      <div class="sb-case-row">Rés.&nbsp;<strong>0.25 µm/px</strong></div>
+    </div>
+
+    <div class="sb-spacer"></div>
+  </aside>
+
+  <!-- ── WSI VIEWER ── -->
+  <main class="viewer" id="viewer">
+
+    <!-- Toolbar -->
+    <div class="viewer-tb">
+      <div class="tb-group">
+        <button class="tb-btn" onclick="zoomOut()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <span class="zoom-val" id="zoomLabel">10×</span>
+        <button class="tb-btn" onclick="zoomIn()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" id="z5"  onclick="setZoom(.6,'5×')">5×</button>
+        <button class="tb-btn z-cur" id="z10" onclick="setZoom(1,'10×')">10×</button>
+        <button class="tb-btn" id="z20" onclick="setZoom(1.7,'20×')">20×</button>
+        <button class="tb-btn" id="z40" onclick="setZoom(3,'40×')">40×</button>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn active" id="lyr-orig" onclick="setLayer('orig')">Original</button>
+        <button class="tb-btn" id="lyr-heat" onclick="setLayer('heat')">Heatmap</button>
+        <button class="tb-btn" id="lyr-over" onclick="setLayer('over')">Superposé</button>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="fitView()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          Ajuster
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="viewer-ctrls">
+      <div>
+        <div class="ctrl-lbl">Opacité heatmap</div>
+        <div class="ctrl-row">
+          <span style="font-size:8.5px;color:#B0ADCC">0%</span>
+          <span class="ctrl-val" id="opacityVal">70%</span>
+          <span style="font-size:8.5px;color:#B0ADCC">100%</span>
+        </div>
+        <input type="range" id="opacitySlider" min="0" max="100" value="70" oninput="updateOpacity(this.value)" style="--pct:70%">
+      </div>
+      <div>
+        <div class="ctrl-lbl">Seuil attention</div>
+        <div class="ctrl-row">
+          <span style="font-size:8.5px;color:#B0ADCC">0.00</span>
+          <span class="ctrl-val" id="threshVal">0.30</span>
+          <span style="font-size:8.5px;color:#B0ADCC">1.00</span>
+        </div>
+        <input type="range" id="threshSlider" min="0" max="100" value="30" oninput="updateThresh(this.value)" style="--pct:30%">
+      </div>
+    </div>
+
+    <!-- Slide images -->
+    <div class="slide-wrap" id="slideWrap">
+      <div class="slide-stage" id="slideStage">
+        <img id="slideImg" class="slide-img" src="/viewer-assets/pasted-1776795818217-0.png" alt="WSI JM24120697 — H&E Original" draggable="false">
+        <img id="heatmapImg" class="heatmap-img" src="/viewer-assets/pasted-1776795856824-0.png" alt="Heatmap ABMIL" draggable="false">
+      </div>
+    </div>
+
+    <!-- Heatmap legend -->
+    <div class="hm-legend" id="hmLegend">
+      <div class="hm-grad"></div>
+      <div class="hm-lbls"><span>Faible</span><span>Élevé</span></div>
+    </div>
+
+    <!-- Scale bar -->
+    <div class="scalebar">
+      <div class="sb-line"></div>
+      <div class="sb-lbl" id="sbLbl">100 µm</div>
+    </div>
+
+    <!-- Info bar -->
+    <div class="viewer-bar">
+      <div class="vi">X: <b id="coordX">—</b></div>
+      <div class="vi">Y: <b id="coordY">—</b></div>
+      <div class="vsep"></div>
+      <div class="vi">Résolution <b>0.25 µm/px</b></div>
+      <div class="vsep"></div>
+      <div class="vi">Patches valides: <b>9 847</b></div>
+      <div class="vsep"></div>
+      <div class="vi">Scanner: <b>Aperio GT450 DX</b></div>
+      <div class="vi" style="margin-left:auto"><b id="currentLayer">Original</b></div>
+    </div>
+  </main>
+
+  <!-- ── AI PANEL ── -->
+  <aside class="ai-panel">
+
+    <!-- Launch -->
+    <div class="ai-sec">
+      <button class="launch-btn" id="launchBtn" onclick="launchPipeline()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Lancer la détection EGFR
+      </button>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar"><div class="pipe-fill" id="pipeFill"></div></div>
+        <div class="pipe-status" id="pipeStatus">Prêt</div>
+      </div>
+    </div>
+
+    <!-- Prediction -->
+    <div class="ai-sec">
+      <div class="ai-sec-hd">Résultat — EGFR</div>
+      <div class="pred-card">
+        <div class="pred-badge pos" id="predBadge">EGFR POSITIF</div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 116 116">
+            <circle cx="58" cy="58" r="48" fill="none" stroke="#EEF3FE" stroke-width="9"/>
+            <circle cx="58" cy="58" r="48" fill="none" stroke="url(#gg)" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="39"
+              transform="rotate(-90 58 58)" id="gaugeArc"/>
+            <defs>
+              <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#2563EB"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-num" id="gaugeScore">0.87</div>
+            <div class="gauge-sub">probabilité</div>
+          </div>
+        </div>
+        <div class="gauge-ci">IC 95% : <strong>0.79 – 0.93</strong></div>
+        <div class="pred-ts">Analysé le 18/04/2026 à 14:32</div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="ai-sec">
+      <div class="ai-sec-hd">Métriques</div>
+      <div class="metrics-grid">
+        <div class="mc"><div class="mc-val">9 847</div><div class="mc-lbl">Patches analysés</div></div>
+        <div class="mc"><div class="mc-val p">412</div><div class="mc-lbl">Haute attention</div></div>
+        <div class="mc"><div class="mc-val t">0.94</div><div class="mc-lbl">AUC validation</div></div>
+        <div class="mc"><div class="mc-val">42 s</div><div class="mc-lbl">Temps inférence</div></div>
+      </div>
+    </div>
+
+    <!-- Patches -->
+    <div class="ai-sec">
+      <div class="ai-sec-hd">Patches haute attention</div>
+      <div class="patches-grid" id="patchesGrid"></div>
+    </div>
+
+    <!-- Selected patch info -->
+    <div class="ai-sec">
+      <div class="ai-sec-hd">Patch sélectionné</div>
+      <div class="pi-card">
+        <div class="pi-row"><span class="pi-k">Coordonnées</span><span class="pi-v" id="piCoords">—</span></div>
+        <div class="pi-row"><span class="pi-k">Poids attention</span><span class="pi-v" id="piAttn">—</span></div>
+        <div class="pi-row"><span class="pi-k">Résolution</span><span class="pi-v" id="piRes">—</span></div>
+        <div class="pi-row"><span class="pi-k">Feature dim.</span><span class="pi-v" id="piFeat">—</span></div>
+        <div class="pi-row"><span class="pi-k">Indice patch</span><span class="pi-v" id="piIdx">—</span></div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="ai-sec">
+      <div class="ai-sec-hd">Historique analyses</div>
+      <div class="hist-item" onclick="loadHistory(.85,'10/04/2026')">
+        <div class="hist-dot" style="background:#2563eb"></div>
+        <div class="hist-info">
+          <div class="hist-model">ABMIL-CTransPath v2.0</div>
+          <div class="hist-date">10/04/2026 · 09:14</div>
+        </div>
+        <div class="hist-score" style="color:#2563eb">0.85</div>
+      </div>
+      <div class="hist-item" onclick="loadHistory(.82,'03/04/2026')">
+        <div class="hist-dot" style="background:#5B8AF5"></div>
+        <div class="hist-info">
+          <div class="hist-model">ABMIL-CTransPath v1.8</div>
+          <div class="hist-date">03/04/2026 · 16:48</div>
+        </div>
+        <div class="hist-score" style="color:#5B8AF5">0.82</div>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <div class="ai-sec">
+      <button class="export-btn" onclick="openReport()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Générer le rapport PDF
+      </button>
+      <div class="export-actions">
+        <button class="sub-action-btn" type="button" onclick="openShareModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+          </svg>
+          Partager avec d'autres médecins
+        </button>
+        <button class="sub-action-btn" type="button" onclick="openSummaryModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M8 13h8M8 17h5M8 9h2"/>
+          </svg>
+          Générer le compte rendu 
+        </button>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- ══ REPORT MODAL ══ -->
+<div class="overlay" id="shareOverlay" onclick="if(event.target===this)closeShareModal()">
+  <div class="modal share-modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Partager le dossier avec un medecin</div>
+      <button class="modal-close" onclick="closeShareModal()">✕</button>
+    </div>
+    <div class="share-body">
+      <div class="share-copy">Choisissez le medecin avec qui vous souhaitez partager cette analyse histopathologique.</div>
+      <div class="doctor-list">
+        <label class="doctor-option">
+          <input type="radio" name="shareDoctor" value="Dr. Salma El Idrissi">
+          <div class="doctor-meta">
+            <div class="doctor-name">Dr. Salma El Idrissi</div>
+            <div class="doctor-role">Oncologue medicale · CHU Ibn Rochd</div>
+            <div class="doctor-mail">salma.elidrissi@datapathology.ma</div>
+          </div>
+        </label>
+        <label class="doctor-option">
+          <input type="radio" name="shareDoctor" value="Dr. Youssef Amrani">
+          <div class="doctor-meta">
+            <div class="doctor-name">Dr. Youssef Amrani</div>
+            <div class="doctor-role">Anatomopathologiste · Institut National d'Oncologie</div>
+            <div class="doctor-mail">y.amrani@datapathology.ma</div>
+          </div>
+        </label>
+        <label class="doctor-option">
+          <input type="radio" name="shareDoctor" value="Dr. Nadia Benjelloun">
+          <div class="doctor-meta">
+            <div class="doctor-name">Dr. Nadia Benjelloun</div>
+            <div class="doctor-role">Pneumologue · Clinique Al Hikma</div>
+            <div class="doctor-mail">n.benjelloun@datapathology.ma</div>
+          </div>
+        </label>
+      </div>
+      <div class="share-actions">
+        <button class="share-cancel" type="button" onclick="closeShareModal()">Annuler</button>
+        <button class="share-confirm" type="button" onclick="confirmShare()">Partager</button>
+      </div>
+      <div class="share-feedback" id="shareFeedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="summaryOverlay" onclick="if(event.target===this)closeSummaryModal()">
+  <div class="modal form-modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Generer un compte rendu</div>
+      <button class="modal-close" onclick="closeSummaryModal()">✕</button>
+    </div>
+    <div class="form-body">
+      <div class="form-copy">Renseignez les champs ci-dessous pour preparer un compte rendu medical associe a cette analyse.</div>
+      <form class="report-form" id="summaryForm">
+        <div class="field">
+          <label for="summaryDoctor">Medecin redacteur</label>
+          <input id="summaryDoctor" name="summaryDoctor" type="text" placeholder="Dr. Nom Prenom">
+        </div>
+        <div class="field">
+          <label for="summaryService">Service</label>
+          <input id="summaryService" name="summaryService" type="text" placeholder="Anatomopathologie">
+        </div>
+        <div class="field">
+          <label for="summaryDate">Date du compte rendu</label>
+          <input id="summaryDate" name="summaryDate" type="date">
+        </div>
+        <div class="field">
+          <label for="summaryPriority">Priorite</label>
+          <select id="summaryPriority" name="summaryPriority">
+            <option value="">Choisir</option>
+            <option value="Normale">Normale</option>
+            <option value="Haute">Haute</option>
+            <option value="Urgente">Urgente</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="summaryConclusion">Conclusion</label>
+          <textarea id="summaryConclusion" name="summaryConclusion" placeholder="Resumez la conclusion diagnostique..."></textarea>
+        </div>
+        <div class="field full">
+          <label for="summaryFindings">Observations</label>
+          <textarea id="summaryFindings" name="summaryFindings" placeholder="Decrivez les observations histologiques principales..."></textarea>
+        </div>
+        <div class="field full">
+          <label for="summaryRecommendation">Recommandations</label>
+          <textarea id="summaryRecommendation" name="summaryRecommendation" placeholder="Ajoutez les recommandations cliniques ou examens complementaires..."></textarea>
+        </div>
+      </form>
+      <div class="form-actions">
+        <button class="form-cancel" type="button" onclick="closeSummaryModal()">Annuler</button>
+        <button class="form-save" type="button" onclick="saveSummary()">Enregistrer</button>
+      </div>
+      <div class="form-feedback" id="summaryFeedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="reportOverlay" onclick="if(event.target===this)closeReport()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Rapport IA — Histopathologie EGFR</div>
+      <button class="modal-close" onclick="closeReport()">✕</button>
+    </div>
+    <div class="rpt">
+      <div class="rpt-brand">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+<polygon points="12,2 20,7 20,17 12,22 4,17 4,7" fill="none" stroke="#2563EB" stroke-width="1.5"/>
+          <polygon points="12,2 20,7 12,11 4,7" fill="rgba(37,99,235,.35)"/>
+          <polygon points="12,11 20,7 20,17 12,22" fill="rgba(37,99,235,.18)"/>
+          <polygon points="12,11 4,7 4,17 12,22" fill="rgba(37,99,235,.28)"/>
+        </svg>
+        <div>
+          <div class="rpt-brand-name">Data<span>Pathology</span></div>
+          <div class="rpt-brand-sub">Système IA Anatomopathologique — LIMS v2.1.0</div>
+        </div>
+      </div>
+      <div class="rpt-title">Rapport de Prédiction EGFR par IA</div>
+      <div class="rpt-sub">QAi EGFR Module · Analyse automatisée sur lame entière (WSI)</div>
+      <div class="rpt-meta">
+        <div class="rpt-mr"><span class="rpt-mk">Patiente</span><span class="rpt-mv">F. Z. Idrissi</span></div>
+        <div class="rpt-mr"><span class="rpt-mk">ID Patient</span><span class="rpt-mv">PT-2024-0847</span></div>
+        <div class="rpt-mr"><span class="rpt-mk">WSI ID</span><span class="rpt-mv">JM24120697</span></div>
+        <div class="rpt-mr"><span class="rpt-mk">Référé par</span><span class="rpt-mv">Dr. K. Alaoui</span></div>
+        <div class="rpt-mr"><span class="rpt-mk">Date analyse</span><span class="rpt-mv">18/04/2026 14:32</span></div>
+        <div class="rpt-mr"><span class="rpt-mk">Type tissu</span><span class="rpt-mv">NSCLC · Biopsie poumon</span></div>
+      </div>
+      <div class="rpt-sec">Résultat de classification</div>
+      <div class="rpt-result-box">
+        <div class="rpt-rl">Score de probabilité EGFR+</div>
+        <div class="rpt-rs">0.87</div>
+        <div class="rpt-rc">EGFR POSITIF — Mutation détectée</div>
+        <div class="rpt-rci">Intervalle de confiance 95% : 0.79 – 0.93</div>
+      </div>
+      <div class="rpt-sec">Métriques d'analyse</div>
+      <table class="rpt-table">
+        <thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead>
+        <tbody>
+          <tr><td>Patches analysés</td><td class="mono">9 847</td></tr>
+          <tr><td>Patches haute attention (≥ 0.70)</td><td class="mono">412</td></tr>
+          <tr><td>AUC validation croisée</td><td class="mono">0.94</td></tr>
+          <tr><td>Temps d'inférence total</td><td class="mono">42 s</td></tr>
+          <tr><td>Modèle</td><td class="mono">ABMIL-CTransPath v2.0</td></tr>
+          <tr><td>Encodeur features</td><td class="mono">CTransPath (768 dim.)</td></tr>
+          <tr><td>Résolution scanner</td><td class="mono">0.25 µm/px (40×)</td></tr>
+          <tr><td>Taille patch</td><td class="mono">224 × 224 px</td></tr>
+        </tbody>
+      </table>
+      <div class="rpt-sec">Top 5 — Patches haute attention</div>
+      <table class="rpt-table">
+        <thead><tr><th>Rang</th><th>Coordonnées</th><th>Attention</th><th>Résolution</th></tr></thead>
+        <tbody id="rptPatchTable"></tbody>
+      </table>
+      <div class="rpt-sec">Remarques cliniques</div>
+      <div class="rpt-note">L'analyse IA identifie une forte probabilité de mutation EGFR (score = 0.87, seuil décisionnel = 0.50). Les zones d'attention maximale correspondent à des clusters de cellules tumorales présentant des caractéristiques morphologiques compatibles avec un adénocarcinome pulmonaire EGFR-muté. Une corrélation avec les données moléculaires (PCR, NGS) est recommandée. Ce résultat est fourni à titre d'aide à la décision et ne se substitue pas au diagnostic anatomopathologique conventionnel.</div>
+      <div class="rpt-footer">Rapport généré automatiquement par DataPathology LIMS · Module IA EGFR v2.1.0<br>© 2026 DataPathology — Usage clinique restreint — Confidentiel</div>
+      <button class="rpt-print" onclick="window.print()">Imprimer / Exporter PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const state={zoom:1,layer:'orig',opacity:.7,threshold:.3,selectedPatch:null,pipelineRunning:false,offsetX:0,offsetY:0,dragging:false,dragSX:0,dragSY:0};
+
+const patchData=[
+  {x:3421,y:2180,attn:.924,res:'224×224px',feat:768,idx:1842},
+  {x:2890,y:1945,attn:.891,res:'224×224px',feat:768,idx:1207},
+  {x:4102,y:2634,attn:.867,res:'224×224px',feat:768,idx:3401},
+  {x:1876,y:3012,attn:.843,res:'224×224px',feat:768,idx:892},
+  {x:3654,y:1723,attn:.821,res:'224×224px',feat:768,idx:2104},
+  {x:2340,y:2567,attn:.798,res:'224×224px',feat:768,idx:1543},
+  {x:4456,y:3210,attn:.776,res:'224×224px',feat:768,idx:4218},
+  {x:1230,y:1890,attn:.754,res:'224×224px',feat:768,idx:432},
+];
+
+const pipelineSteps=[
+  {label:'Chargement WSI',dur:900},
+  {label:'Segmentation tissulaire',dur:1400},
+  {label:'Extraction patches (9 847)',dur:1800},
+  {label:'Encodage CTransPath',dur:2200},
+  {label:'Inférence ABMIL',dur:1600},
+  {label:'Génération heatmap',dur:1000},
+  {label:'Enregistrement LIS',dur:700},
+  {label:'Analyse terminée',dur:500},
+];
+
+// ── ZOOM & PAN ──
+function applyTransform(){
+  document.getElementById('slideStage').style.transform=
+    `translate(calc(-50% + ${state.offsetX}px), calc(-50% + ${state.offsetY}px)) scale(${state.zoom})`;
+}
+function setZoom(z,label){
+  state.zoom=z;state.offsetX=0;state.offsetY=0;
+  updateZoomUI();applyTransform();updateScalebar();
+}
+function zoomIn(){state.zoom=Math.min(5,state.zoom*1.25);updateZoomUI();applyTransform();updateScalebar();}
+function zoomOut(){state.zoom=Math.max(.3,state.zoom/1.25);updateZoomUI();applyTransform();updateScalebar();}
+function fitView(){state.zoom=1;state.offsetX=0;state.offsetY=0;updateZoomUI();applyTransform();}
+
+function updateZoomUI(){
+  ['z5','z10','z20','z40'].forEach(id=>document.getElementById(id).classList.remove('z-cur'));
+  const m={0.6:'z5',1:'z10',1.7:'z20',3:'z40'};
+  if(m[state.zoom])document.getElementById(m[state.zoom]).classList.add('z-cur');
+  const lm={0.6:'5×',1:'10×',1.7:'20×',3:'40×'};
+  document.getElementById('zoomLabel').textContent=lm[state.zoom]||(state.zoom.toFixed(1)+'×');
+}
+function updateScalebar(){
+  const lbl=document.getElementById('sbLbl');
+  if(state.zoom<=.7)lbl.textContent='500 µm';
+  else if(state.zoom<=1.2)lbl.textContent='100 µm';
+  else if(state.zoom<=2)lbl.textContent='50 µm';
+  else lbl.textContent='25 µm';
+}
+
+// ── LAYER ──
+function setLayer(layer){
+  state.layer=layer;
+  ['lyr-orig','lyr-heat','lyr-over'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('lyr-'+layer).classList.add('active');
+  const slide=document.getElementById('slideImg');
+  const heat=document.getElementById('heatmapImg');
+  const legend=document.getElementById('hmLegend');
+  if(layer==='orig'){
+    slide.style.opacity='1';heat.style.opacity='0';
+    legend.classList.remove('show');
+    document.getElementById('currentLayer').textContent='Original';
+  } else if(layer==='heat'){
+    slide.style.opacity='0';heat.style.opacity='1';
+    heat.style.mixBlendMode='normal';
+    legend.classList.add('show');
+    document.getElementById('currentLayer').textContent='Heatmap';
+  } else {
+    slide.style.opacity='1';heat.style.opacity=state.opacity.toString();
+    heat.style.mixBlendMode='multiply';
+    legend.classList.add('show');
+    document.getElementById('currentLayer').textContent='Superposé';
+  }
+}
+
+function updateOpacity(val){
+  state.opacity=val/100;
+  document.getElementById('opacityVal').textContent=val+'%';
+  document.getElementById('opacitySlider').style.setProperty('--pct',val+'%');
+  // Always blend heatmap based on slider — works in any layer mode
+  const heat=document.getElementById('heatmapImg');
+  const slide=document.getElementById('slideImg');
+  const legend=document.getElementById('hmLegend');
+  if(state.opacity===0){
+    heat.style.opacity='0';
+    legend.classList.remove('show');
+  } else {
+    heat.style.opacity=state.opacity.toString();
+    heat.style.mixBlendMode='multiply';
+    slide.style.opacity='1';
+    legend.classList.add('show');
+    document.getElementById('currentLayer').textContent='Superposé';
+    // Sync layer buttons
+    ['lyr-orig','lyr-heat','lyr-over'].forEach(id=>document.getElementById(id).classList.remove('active'));
+    document.getElementById('lyr-over').classList.add('active');
+    state.layer='over';
+  }
+}
+function updateThresh(val){
+  state.threshold=val/100;
+  document.getElementById('threshVal').textContent=(val/100).toFixed(2);
+  document.getElementById('threshSlider').style.setProperty('--pct',val+'%');
+}
+
+// ── MOUSE EVENTS ──
+function initInteractions(){
+  const wrap=document.getElementById('slideWrap');
+  wrap.addEventListener('mousemove',e=>{
+    if(state.dragging){
+      state.offsetX=e.clientX-state.dragSX;
+      state.offsetY=e.clientY-state.dragSY;
+      applyTransform();
+    }
+    const rect=wrap.getBoundingClientRect();
+    const vx=Math.round(((e.clientX-rect.left)/state.zoom)*20);
+    const vy=Math.round(((e.clientY-rect.top)/state.zoom)*20);
+    document.getElementById('coordX').textContent=vx.toLocaleString();
+    document.getElementById('coordY').textContent=vy.toLocaleString();
+  });
+  wrap.addEventListener('mousedown',e=>{
+    state.dragging=true;
+    state.dragSX=e.clientX-state.offsetX;
+    state.dragSY=e.clientY-state.offsetY;
+    wrap.style.cursor='grabbing';
+  });
+  ['mouseup','mouseleave'].forEach(ev=>wrap.addEventListener(ev,()=>{
+    state.dragging=false;wrap.style.cursor='crosshair';
+    document.getElementById('coordX').textContent='—';
+    document.getElementById('coordY').textContent='—';
+  }));
+  wrap.addEventListener('wheel',e=>{
+    e.preventDefault();
+    state.zoom=Math.max(.3,Math.min(5,state.zoom+(e.deltaY<0?.1:-.1)));
+    updateZoomUI();applyTransform();updateScalebar();
+  },{passive:false});
+}
+
+// ── PIPELINE ──
+function launchPipeline(){
+  if(state.pipelineRunning)return;
+  state.pipelineRunning=true;
+  const btn=document.getElementById('launchBtn');
+  btn.disabled=true;
+  btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;animation:spin 1s linear infinite"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Analyse en cours…`;
+  document.getElementById('pipeFill').style.width='0%';
+  document.getElementById('pipeStatus').textContent='Initialisation…';
+  runStep(0);
+}
+
+function runStep(idx){
+  if(idx>=pipelineSteps.length){finishPipeline();return;}
+  const pct=Math.round(idx/pipelineSteps.length*100);
+  document.getElementById('pipeFill').style.width=pct+'%';
+  document.getElementById('pipeStatus').textContent=pipelineSteps[idx].label+'…';
+  setTimeout(()=>runStep(idx+1),pipelineSteps[idx].dur);
+}
+
+function finishPipeline(){
+  document.getElementById('pipeFill').style.width='100%';
+  document.getElementById('pipeStatus').textContent='Analyse terminée ✓';
+  state.pipelineRunning=false;
+  const btn=document.getElementById('launchBtn');
+  btn.disabled=false;
+  btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polygon points="5 3 19 12 5 21 5 3"/></svg> Relancer la détection`;
+  setTimeout(()=>setLayer('over'),400);
+  animateGauge(.87);
+}
+
+function animateGauge(target){
+  const arc=document.getElementById('gaugeArc');
+  const scoreEl=document.getElementById('gaugeScore');
+  let start=null;
+  (function tick(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/1200,1);
+    const e=1-Math.pow(1-p,3);
+    arc.setAttribute('stroke-dashoffset',(301*(1-e*target)).toFixed(1));
+    scoreEl.textContent=(e*target).toFixed(2);
+    if(p<1)requestAnimationFrame(tick);
+    else scoreEl.textContent=target.toFixed(2);
+  })(performance.now());
+}
+
+// ── PATCHES ──
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function jetColor(v,alpha){
+  v=Math.max(0,Math.min(1,v));
+  let r,g,b;
+  if(v<.125){r=0;g=0;b=.5+v*4;}
+  else if(v<.375){r=0;g=(v-.125)*4;b=1;}
+  else if(v<.625){r=(v-.375)*4;g=1;b=1-(v-.375)*4;}
+  else if(v<.875){r=1;g=1-(v-.625)*4;b=0;}
+  else{r=1-(v-.875)*4;g=0;b=0;}
+  return`rgba(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)},${alpha})`;
+}
+
+function drawPatch(ctx,w,h,attn,seed){
+  const rng=mulberry32(seed*1234+5678);
+  ctx.fillStyle='#F0D0D8';ctx.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){
+    const x=rng()*w,y=rng()*h,r=3+rng()*8;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    const a=.4+rng()*.4;
+    g.addColorStop(0,attn>.7?`rgba(180,60,110,${a})`:`rgba(200,140,160,${a*.6})`);
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  for(let i=0;i<12;i++){
+    const x=rng()*w,y=rng()*h,r=1+rng()*2;
+    ctx.fillStyle=`rgba(80,20,80,${.6+rng()*.3})`;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  if(attn>.6){ctx.fillStyle=jetColor(attn,.3);ctx.fillRect(0,0,w,h);}
+}
+
+const patchImages=['/viewer-assets/304_193.png','/viewer-assets/301_193.png','/viewer-assets/79_193.png'];
+
+function renderPatches(){
+  const grid=document.getElementById('patchesGrid');grid.innerHTML='';
+  patchData.forEach((p,i)=>{
+    const item=document.createElement('div');
+    item.className='patch-item'+(i===0?' sel':'');
+    // Use real images cycling through the 3 uploaded patches
+    const img=document.createElement('img');
+    img.src=patchImages[i%patchImages.length];
+    img.alt='Patch #'+p.idx;
+    img.draggable=false;
+    item.appendChild(img);
+    const sc=document.createElement('div');sc.className='patch-attn';sc.textContent=p.attn.toFixed(3);
+    item.appendChild(sc);
+    item.addEventListener('click',()=>{
+      document.querySelectorAll('.patch-item').forEach(el=>el.classList.remove('sel'));
+      item.classList.add('sel');selectPatch(p);
+    });
+    grid.appendChild(item);
+  });
+  selectPatch(patchData[0]);
+}
+
+function selectPatch(p){
+  document.getElementById('piCoords').textContent=`(${p.x}, ${p.y})`;
+  document.getElementById('piAttn').textContent=p.attn.toFixed(3);
+  document.getElementById('piRes').textContent=p.res;
+  document.getElementById('piFeat').textContent=p.feat+' dim.';
+  document.getElementById('piIdx').textContent='#'+p.idx;
+}
+
+// ── REPORT ──
+function openShareModal(){
+  document.getElementById('shareFeedback').textContent='';
+  document.getElementById('shareOverlay').classList.add('open');
+}
+function closeShareModal(){
+  document.getElementById('shareOverlay').classList.remove('open');
+}
+function confirmShare(){
+  const selected=document.querySelector('input[name="shareDoctor"]:checked');
+  const feedback=document.getElementById('shareFeedback');
+  if(!selected){
+    feedback.textContent='Veuillez choisir un medecin avant de partager.';
+    return;
+  }
+  feedback.textContent=`Analyse partagee avec ${selected.value}.`;
+  setTimeout(()=>closeShareModal(),900);
+}
+
+function openSummaryModal(){
+  document.getElementById('summaryFeedback').textContent='';
+  document.getElementById('summaryOverlay').classList.add('open');
+}
+function closeSummaryModal(){
+  document.getElementById('summaryOverlay').classList.remove('open');
+}
+function saveSummary(){
+  const doctor=document.getElementById('summaryDoctor').value.trim();
+  const conclusion=document.getElementById('summaryConclusion').value.trim();
+  const feedback=document.getElementById('summaryFeedback');
+  if(!doctor || !conclusion){
+    feedback.textContent='Veuillez renseigner au minimum le medecin redacteur et la conclusion.';
+    return;
+  }
+  feedback.textContent=`Compte rendu enregistre pour ${doctor}.`;
+  setTimeout(()=>closeSummaryModal(),900);
+}
+
+function openReport(){
+  const tbody=document.getElementById('rptPatchTable');tbody.innerHTML='';
+  patchData.slice(0,5).forEach((p,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>#${i+1}</td><td class="mono">(${p.x}, ${p.y})</td><td class="mono">${p.attn.toFixed(3)}</td><td class="mono">${p.res}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('reportOverlay').classList.add('open');
+}
+function closeReport(){document.getElementById('reportOverlay').classList.remove('open');}
+
+function loadHistory(score,date){
+  document.getElementById('gaugeScore').textContent=score.toFixed(2);
+  document.getElementById('gaugeArc').setAttribute('stroke-dashoffset',(301*(1-score)).toFixed(1));
+  document.querySelector('.pred-ts').textContent=`Analysé le ${date} (historique)`;
+}
+
+function setNav(el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeReport();closeShareModal();closeSummaryModal();}
+  if(e.key==='+'||e.key==='=')zoomIn();
+  if(e.key==='-')zoomOut();
+  if(e.key==='f'||e.key==='F')fitView();
+  if(e.key==='1')setLayer('orig');
+  if(e.key==='2')setLayer('heat');
+  if(e.key==='3')setLayer('over');
+});
+
+document.addEventListener('DOMContentLoaded',()=>{
+  initInteractions();renderPatches();updateScalebar();
+  // Preload images
+  document.getElementById('slideImg').onerror=()=>{console.warn('Original WSI image not found');};
+  document.getElementById('heatmapImg').onerror=()=>{console.warn('Heatmap image not found');};
+});
+</script>
+</body>
+</html>

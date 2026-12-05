@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataPathology – BRCA & HRD Analysis Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- OpenSeadragon for real WSI/SVS viewing -->
+<script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.0/build/openseadragon/openseadragon.min.js"></script>
+<link rel="stylesheet" href="/CSS/main.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    
+    <span class="logo-tag">v2.4.1 · BRCA & HRD Module</span>
+  </div>
+  <div class="header-right">
+<!-- Back button retour a la page d'avant dans le system -->
+
+    <a href="#" onclick="history.back()" class="btn sm" style="color:var(--text3);font-size:11px;" title="Back">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+      Home
+    </a>
+    <span class="badge live" id="serverStatus">● Connecting…</span>
+    <span class="badge module">WSI Engine</span>
+    <span class="badge module">OpenSeadragon</span>
+    <button class="btn" onclick="UI.openReport()">View Report</button>
+    <button class="btn primary" onclick="UI.runAnalysis()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+      Run Analysis
+    </button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- LEFT PANEL -->
+  <aside class="panel-left">
+
+    <div class="panel-section">
+      <div class="panel-title">Upload Slide</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".svs,.tiff,.tif,.ndpi,.scn,.mrxs,.png,.jpg,.jpeg,.dzi" onchange="API.uploadFile(this)">
+        <div class="upload-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17,8 12,3 7,8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-title">Drop SVS / TIFF / DZI here</div>
+        <div class="upload-sub">or click to browse · up to 4 GB</div>
+      </div>
+      <div id="uploadProgress" class="upload-progress" style="display:none">
+        <div class="progress-bar"><div class="progress-fill" id="uploadFill"></div></div>
+        <span id="uploadLabel" class="upload-sub">Uploading…</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Loaded Slides</div>
+      <div id="fileList"><!-- JS --></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Annotation Tools</div>
+      <div class="tool-grid">
+        <div class="tool-btn active" id="tool-pan" onclick="Viewer.setTool('pan')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><path d="M5 9a2 2 0 0 1 2-2h4V5a2 2 0 0 1 4 0v6h2a2 2 0 0 1 2 2v3a6 6 0 0 1-6 6H9a4 4 0 0 1-4-4V9z"/></svg> Pan
+        </div>
+        <div class="tool-btn" id="tool-rect" onclick="Viewer.setTool('rect')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Rectangle
+        </div>
+        <div class="tool-btn" id="tool-circle" onclick="Viewer.setTool('circle')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><circle cx="12" cy="12" r="9"/></svg> Ellipse
+        </div>
+        <div class="tool-btn" id="tool-poly" onclick="Viewer.setTool('poly')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/></svg> Polygon
+        </div>
+        <div class="tool-btn" id="tool-measure" onclick="Viewer.setTool('measure')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><path d="M3 12h18M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg> Measure
+        </div>
+        <div class="tool-btn" onclick="Viewer.clearAnnotations()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><path d="M20 20H7L3 16l10-10 7 7-3 3M6 14l4 4"/></svg> Clear All
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Stain Normalization</div>
+      <div class="slider-row"><span class="slider-label">Hematoxylin</span> <input type="range" min="0" max="200" value="100" oninput="Viewer.updateStain('h',this.value)"><span class="slider-val" id="h-val">100</span></div>
+      <div class="slider-row"><span class="slider-label">Eosin</span><input type="range" min="0" max="200" value="100" oninput="Viewer.updateStain('e',this.value)"><span class="slider-val" id="e-val">100</span></div>
+      <div class="slider-row"><span class="slider-label">Brightness</span><input type="range" min="50" max="150" value="100" oninput="Viewer.updateStain('b',this.value)"><span class="slider-val" id="b-val">100</span></div>
+      <div class="slider-row"><span class="slider-label">Contrast</span><input type="range" min="50" max="150" value="100" oninput="Viewer.updateStain('c',this.value)"><span class="slider-val" id="c-val">100</span></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Overlay Layers</div>
+      <label class="layer-toggle"><input type="checkbox" id="showHeatmap" checked onchange="Viewer.toggleLayer('heatmap')"> Prediction heatmap</label>
+      <label class="layer-toggle"><input type="checkbox" id="showGrid" onchange="Viewer.toggleLayer('grid')"> Patch grid</label>
+      <label class="layer-toggle"><input type="checkbox" id="showAnnotations" checked onchange="Viewer.toggleLayer('annotations')"> Annotations</label>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Slide Info</div>
+      <div id="slideInfoPanel" style="font-size:11px;color:var(--text3);">No slide loaded</div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN VIEWER -->
+  <main class="main">
+    <div class="viewer-toolbar">
+      <div class="zoom-ctrl">
+        <button class="zoom-btn" onclick="Viewer.zoom(-1)">−</button>
+        <span class="zoom-level" id="zoomLevel">1×</span>
+        <button class="zoom-btn" onclick="Viewer.zoom(1)">+</button>
+      </div>
+      <div class="divider"></div>
+      <button class="btn sm" onclick="Viewer.resetView()">Reset</button>
+      <button class="btn sm" onclick="Viewer.zoomFit()">Fit</button>
+      <button class="btn sm" onclick="Viewer.zoomToLevel(10)">10×</button>
+      <button class="btn sm" onclick="Viewer.zoomToLevel(20)">20×</button>
+      <button class="btn sm" onclick="Viewer.zoomToLevel(40)">40×</button>
+      <div class="divider"></div>
+      <span class="coord-display" id="coordDisplay">x:0  y:0</span>
+      <div class="divider"></div>
+      <span style="font-size:10px;color:var(--text3);font-family:var(--mono);" id="viewMode">Demo mode</span>
+      <div class="divider"></div>
+      <button class="btn sm" onclick="Viewer.captureScreen()">Screenshot</button>
+    </div>
+    <div class="viewer-wrap" id="viewerWrap">
+      <!-- OpenSeadragon container -->
+      <div id="osdViewer"></div>
+      <!-- Fallback canvas for demo tissue -->
+      <canvas id="mainCanvas"></canvas>
+      <!-- SVG annotation layer -->
+      <svg id="annoSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="anno-overlay" id="annoOverlay">
+        Tool: <span id="toolDisplay">Pan</span> &nbsp;|&nbsp; Anno: <span id="annoCount">0</span>
+      </div>
+      <div class="ai-overlay" id="aiOverlay">
+        <div class="ai-spinner"></div>
+        <div class="ai-status" id="aiStatus">Initializing…</div>
+        <div class="ai-progress-bar"><div class="ai-progress-fill" id="aiProgressFill"></div></div>
+      </div>
+      <div class="minimap">
+        <canvas id="minimapCanvas" width="120" height="80"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="panel-right">
+
+    <!-- Tab bar: BRCA | HRD | Patches | Annotations -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="brca" onclick="UI.switchTab('brca')">
+        <span class="tab-dot" id="dot-brca" style="background:var(--text3)"></span> BRCA
+      </button>
+      <button class="tab-btn" data-tab="hrd" onclick="UI.switchTab('hrd')">
+        <span class="tab-dot" id="dot-hrd" style="background:var(--text3)"></span> HRD
+      </button>
+      <button class="tab-btn" data-tab="patches" onclick="UI.switchTab('patches')">Patches</button>
+      <button class="tab-btn" data-tab="annotations" onclick="UI.switchTab('annotations')">Anno</button>
+    </div>
+
+    <!-- BRCA TAB -->
+    <div class="tab-content active" id="tab-brca">
+      <div class="panel-section">
+        <div class="panel-title">BRCA1/2 Status</div>
+        <div class="result-card">
+          <div class="result-header">
+            <span class="result-label">BRCA Mutation</span>
+            <div class="result-status" id="brcaStatus">
+              <div class="status-dot pending"></div>
+              <span class="status-text pending">Pending</span>
+            </div>
+          </div>
+          <div class="result-body">
+            <div class="conf-label-row"><span class="conf-label-txt">Confidence Score</span><span class="conf-val" id="brcaConf">—</span></div>
+            <div class="conf-bar"><div class="conf-fill" id="brcaConfFill"></div></div>
+            <div class="metric-grid">
+              <div class="metric"><div class="metric-val" id="m-patches">—</div><div class="metric-key">Total patches</div></div>
+              <div class="metric"><div class="metric-val" id="m-pos">—</div><div class="metric-key">BRCA+ patches</div></div>
+              <div class="metric"><div class="metric-val" id="m-neg">—</div><div class="metric-key">BRCA− patches</div></div>
+              <div class="metric"><div class="metric-val" id="m-auc">—</div><div class="metric-key">AUC Score</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title">Tissue Statistics</div>
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-val" id="m-density">—</div><div class="metric-key">Cell density</div></div>
+          <div class="metric"><div class="metric-val" id="m-nuclear">—</div><div class="metric-key">Nuclear area µm²</div></div>
+          <div class="metric"><div class="metric-val" id="m-mitosis">—</div><div class="metric-key">Mitosis index</div></div>
+          <div class="metric"><div class="metric-val" id="m-posrate">—</div><div class="metric-key">Pos. rate %</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HRD TAB -->
+    <div class="tab-content" id="tab-hrd">
+      <div class="panel-section">
+        <div class="panel-title">HRD Status</div>
+        <div class="result-card">
+          <div class="result-header">
+            <span class="result-label">Homologous Recomb. Deficiency</span>
+            <div class="result-status" id="hrdStatus">
+              <div class="status-dot pending"></div>
+              <span class="status-text pending">Pending</span>
+            </div>
+          </div>
+          <div class="result-body">
+            <div class="conf-label-row"><span class="conf-label-txt">HRD Score</span><span class="conf-val" id="hrdScore">—</span></div>
+            <div class="conf-bar"><div class="conf-fill" id="hrdConfFill" style="background:var(--purple)"></div></div>
+            <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:4px;">Threshold: ≥42 = HRD Positive</div>
+            <div class="hrd-score-grid">
+              <div class="hrd-score-card" id="hrd-loh-card">
+                <div class="hrd-score-val" id="hrd-loh">—</div>
+                <div class="hrd-score-key">LOH Score</div>
+              </div>
+              <div class="hrd-score-card" id="hrd-tai-card">
+                <div class="hrd-score-val" id="hrd-tai">—</div>
+                <div class="hrd-score-key">TAI Score</div>
+              </div>
+              <div class="hrd-score-card" id="hrd-lst-card">
+                <div class="hrd-score-val" id="hrd-lst">—</div>
+                <div class="hrd-score-key">LST Score</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title">Genomic Instability</div>
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-val" id="hrd-gi-score">—</div><div class="metric-key">GI Score</div></div>
+          <div class="metric"><div class="metric-val" id="hrd-tmb">—</div><div class="metric-key">TMB (mut/Mb)</div></div>
+          <div class="metric"><div class="metric-val" id="hrd-cna">—</div><div class="metric-key">CNA events</div></div>
+          <div class="metric"><div class="metric-val" id="hrd-sig3">—</div><div class="metric-key">Signature 3 %</div></div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title">Clinical Interpretation</div>
+        <div id="hrdInterpretation" style="font-size:11px;color:var(--text2);line-height:1.7;padding:4px 0;">
+          Run analysis to view HRD interpretation.
+        </div>
+      </div>
+    </div>
+
+    <!-- PATCHES TAB -->
+    <div class="tab-content" id="tab-patches">
+      <div class="panel-section">
+        <div class="panel-title">Patch Predictions</div>
+        <div class="patches-grid" id="patchesGrid">
+          <div class="empty-hint" style="grid-column:1/-1">Run analysis to view patches</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANNOTATIONS TAB -->
+    <div class="tab-content" id="tab-annotations">
+      <div class="panel-section">
+        <div class="panel-title">Annotations (<span id="annoCount2">0</span>)</div>
+        <div class="anno-list" id="annoList">
+          <div class="empty-hint">No annotations yet</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <button class="btn primary full" onclick="UI.openReport()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+        </svg>
+        Generate Report
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">DataPathology Analysis Report</span>
+      <button class="modal-close" onclick="UI.closeReport()">×</button>
+    </div>
+    <div class="modal-body" id="reportBody">
+      <div class="empty-hint" style="padding:32px 0;text-align:center">Run analysis first.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="UI.closeReport()">Close</button>
+      <button class="btn primary" id="downloadPdfBtn" onclick="UI.downloadPDF()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7,10 12,15 17,10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download PDF Report
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/viewer.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

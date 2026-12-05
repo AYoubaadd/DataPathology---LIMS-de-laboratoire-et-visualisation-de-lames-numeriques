@@ -33,9 +33,26 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+.vercel/
+coverage/
+dist/
+build/
+Cahier_des_charges_DataPathology_LIMS.txt
