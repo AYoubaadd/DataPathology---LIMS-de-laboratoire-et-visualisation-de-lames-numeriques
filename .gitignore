@@ -56,3 +56,20 @@ coverage/
 dist/
 build/
 Cahier_des_charges_DataPathology_LIMS.txt
+
+
+# Données runtime
+.runtime-data/
+runtime-data/
+uploads/
+
+# Lames numériques
+*.svs
+*.ndpi
+*.mrxs
+*.scn
+*.vsi
+
+# Images et données volumineuses
+*.tif
+*.tiff
