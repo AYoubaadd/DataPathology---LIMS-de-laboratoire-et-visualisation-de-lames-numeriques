@@ -24,26 +24,23 @@ const STATUS_CONFIG = {
   Urgent: {
     key: "urgent",
     label: "Urgent",
-    accent: "from-red-500 to-red-600",
     soft: "bg-red-50 text-red-700 ring-red-200",
     dot: "bg-red-500",
-    card: "border-red-200/80 bg-white hover:border-red-300",
+    card: "border-red-200 bg-white hover:border-red-300",
   },
   "En cours": {
     key: "enCours",
     label: "En cours",
-    accent: "from-yellow-400 to-yellow-500",
     soft: "bg-yellow-50 text-yellow-700 ring-yellow-200",
     dot: "bg-yellow-400",
-    card: "border-yellow-200/80 bg-white hover:border-yellow-300",
+    card: "border-amber-200 bg-white hover:border-amber-300",
   },
   Termine: {
     key: "termine",
-    label: "Termine",
-    accent: "from-green-400 to-green-500",
+    label: "Terminé",
     soft: "bg-green-50 text-green-700 ring-green-200",
     dot: "bg-green-500",
-    card: "border-green-200/80 bg-white hover:border-green-300",
+    card: "border-emerald-200 bg-white hover:border-emerald-300",
   },
 };
 
@@ -86,10 +83,10 @@ export default function ViewerList() {
     const enCours = WSIS_DATA.filter((item) => item.status === "En cours").length;
     const termine = WSIS_DATA.filter((item) => item.status === "Termine").length;
     return [
-      { label: "Slides suivies", value: WSIS_DATA.length, tone: "from-blue-300 to-blue-400" },
-      { label: "Cas urgents", value: urgent, tone: "from-blue-400 to-blue-500" },
-      { label: "Analyses en cours", value: enCours, tone: "from-blue-500 to-blue-600" },
-      { label: "Analyses terminees", value: termine, tone: "from-blue-600 to-blue-700" },
+      { label: "Slides suivies", value: WSIS_DATA.length },
+      { label: "Cas urgents", value: urgent },
+      { label: "Analyses en cours", value: enCours },
+      { label: "Analyses terminées", value: termine },
     ];
   }, []);
 
@@ -102,7 +99,7 @@ export default function ViewerList() {
           disabled={currentPages[sectionKey] === 1}
           className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-45"
         >
-          Precedent
+          Précédent
         </button>
         <div className="flex flex-wrap items-center gap-2">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
@@ -130,7 +127,7 @@ export default function ViewerList() {
     if (data.all.length === 0) return null;
     const config = Object.values(STATUS_CONFIG).find((item) => item.key === sectionKey);
     return (
-      <section key={sectionKey} className="rounded-[28px] bg-white p-6" style={{ boxShadow: "var(--shadow)" }}>
+      <section key={sectionKey} className="rounded-xl border border-[color:var(--border-main)] bg-white p-5 md:p-6">
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="mb-2 flex items-center gap-3">
@@ -154,37 +151,37 @@ export default function ViewerList() {
                 key={wsi.id}
                 type="button"
                 onClick={() => router.push(wsi.cancer === "BRCA & HRD" ? "/dashboard/viewer/breastCancerDetection" : `/dashboard/viewer/${wsi.id}`)}
-                className={`group rounded-[24px] border p-5 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl ${statusConfig.card}`}
+                className={`group rounded-xl border p-5 text-left shadow-sm transition-colors duration-150 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${statusConfig.card}`}
               >
                 <div className="mb-5 flex items-start justify-between gap-4">
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Whole slide image</div>
-                    <h3 className="mt-2 text-xl font-semibold text-gray-900">{wsi.id}</h3>
+                    <h3 className="mt-2 font-mono text-lg font-semibold text-[color:var(--text)]">{wsi.id}</h3>
                   </div>
-                  <span className={`inline-flex items-center rounded-full bg-gradient-to-r px-3 py-1 text-xs font-semibold text-white ${statusConfig.accent}`}>
-                    {wsi.status}
+                    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${statusConfig.soft}`}>
+                    {statusConfig.label}
                   </span>
                 </div>
-                <div className="space-y-3 text-sm text-gray-600">
-                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-gray-50 px-4 py-3">
+                  <div className="space-y-2 text-sm text-[color:var(--text2)]">
+                    <div className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-3 py-2.5">
                     <span className="text-gray-400">Patient</span>
                     <span className="font-medium text-gray-800">{wsi.patient}</span>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-gray-50 px-4 py-3">
-                    <span className="text-gray-400">Scan</span>
+                  <div className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-3 py-2.5">
+                    <span className="text-gray-400">Numérisation</span>
                     <span className="font-medium text-gray-800">{formatDate(wsi.scanDate)}</span>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-gray-50 px-4 py-3">
-                    <span className="text-gray-400">Upload</span>
+                  <div className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-3 py-2.5">
+                    <span className="text-gray-400">Dépôt</span>
                     <span className="font-medium text-gray-800">{formatDate(wsi.uploadDate)}</span>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-gray-50 px-4 py-3">
+                  <div className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-3 py-2.5">
                     <span className="text-gray-400">Type de cancer</span>
                     <span className="font-medium text-gray-800">{wsi.cancer ?? "N/A"}</span>
                   </div>
                 </div>
-                <div className="mt-5 flex items-center justify-between border-t border-gray-200 pt-4 text-sm">
-                  <span className="text-gray-500">Ouvrir le viewer</span>
+                <div className="mt-4 flex items-center justify-between border-t border-gray-200 pt-3 text-sm">
+                  <span className="text-gray-500">Ouvrir le visualiseur <span aria-hidden="true">→</span></span>
                 </div>
               </button>
             );
@@ -196,80 +193,63 @@ export default function ViewerList() {
   };
 
   return (
-    <div className="min-h-screen p-6" style={{ backgroundColor: "white" }}>
-      <div className="mx-auto max-w-7xl space-y-8">
-        <section className="overflow-hidden rounded-[32px] bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 text-white shadow-[0_30px_80px_rgba(37,99,235,0.25)]">
-          <div className="grid gap-8 px-8 py-8 lg:grid-cols-[1.3fr_0.8fr] lg:px-10">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-blue-100">
-                DataPathology viewer
-              </div>
-              <h1 className="mt-5 max-w-2xl text-4xl font-black tracking-tight text-white" style={{ fontFamily: "var(--font)" }}>
-                Supervisez vos WSI avec une vue plus claire, plus rapide et plus clinique.
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-blue-100">
-                Retrouvez les cas urgents, les analyses en cours et les slides finalisees depuis une seule interface avant d ouvrir le viewer detaille.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              {stats.slice(0, 2).map((stat) => (
-                <div key={stat.label} className={`rounded-[24px] bg-gradient-to-br ${stat.tone} p-5 shadow-lg text-white`}>
-                  <div className="text-sm opacity-80">{stat.label}</div>
-                  <div className="mt-3 text-4xl font-black">{stat.value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Pathologie numérique</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[color:var(--text)]">Viewer WSI</h1>
+          <p className="mt-1 text-sm text-[color:var(--text3)]">Suivez les lames et ouvrez leur espace de visualisation.</p>
+        </div>
+        <span className="w-fit rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">Données de démonstration</span>
+      </header>
 
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="rounded-[24px] bg-gradient-to-br from-blue-500 to-blue-600 p-5 shadow-lg text-white" style={{ boxShadow: "var(--shadow)" }}>
-              <div className="text-sm font-medium text-blue-100">{stat.label}</div>
-              <div className="mt-3 text-3xl font-bold text-white">{stat.value}</div>
-            </div>
-          ))}
-        </section>
-
-        <section className="rounded-[28px] bg-white p-6" style={{ boxShadow: "var(--shadow)" }}>
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-500">Recherche</div>
-              <h2 className="mt-2 text-2xl font-semibold text-gray-900" style={{ fontFamily: "var(--font)" }}>
-                Rechercher un slide ou un patient
-              </h2>
-              <p className="mt-2 text-sm text-gray-500">Filtrez la liste pour retrouver rapidement le dossier a ouvrir.</p>
-            </div>
-            <div className="w-full lg:max-w-xl">
-              <label className="mb-2 block text-sm font-medium text-gray-600">ID WSI ou nom du patient</label>
-              <input
-                type="text"
-                placeholder="Exemple: WSI003 ou Fatima"
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPages({ urgent: 1, enCours: 1, termine: 1 }); }}
-                className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
-              />
-            </div>
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="rounded-xl border border-[color:var(--border-main)] bg-white px-5 py-4">
+            <div className="text-sm text-[color:var(--text3)]">{stat.label}</div>
+            <div className="mt-2 text-2xl font-semibold text-[color:var(--text)]">{stat.value}</div>
           </div>
+        ))}
+      </section>
+
+      <section className="rounded-xl border border-[color:var(--border-main)] bg-white p-5 md:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Recherche</div>
+            <h2 className="mt-2 text-xl font-semibold text-[color:var(--text)]" style={{ fontFamily: "var(--font)" }}>
+              Retrouver une lame
+            </h2>
+            <p className="mt-1 text-sm text-[color:var(--text3)]">Recherchez par identifiant WSI ou nom du patient.</p>
+          </div>
+          <div className="w-full lg:max-w-xl">
+            <label className="mb-2 block text-sm font-medium text-[color:var(--text2)]">Identifiant WSI ou patient</label>
+            <input
+              type="text"
+              placeholder="Ex. WSI003 ou Fatima"
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPages({ urgent: 1, enCours: 1, termine: 1 }); }}
+              className="w-full rounded-lg border border-[color:var(--border-main)] bg-white px-4 py-3 text-[color:var(--text)] outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            />
+          </div>
+        </div>
         </section>
 
         <div className="space-y-8">
-          {renderSection("Priorite immediate", "urgent", groupedAndPaginated.urgent, "Slides avec des resultats urgents a consulter en priorite.")}
-          {renderSection("Analyses en traitement", "enCours", groupedAndPaginated.enCours, "slides n'est pas urgents")}
-          {renderSection("Analyses finalisees", "termine", groupedAndPaginated.termine, "Resultats disponibles pour revue ou export.")}
+          {renderSection("Priorité immédiate", "urgent", groupedAndPaginated.urgent, "Lames signalées comme urgentes dans les données de démonstration.")}
+          {renderSection("Analyses en cours", "enCours", groupedAndPaginated.enCours, "Lames dont l’analyse est indiquée comme en cours.")}
+          {renderSection("Analyses terminées", "termine", groupedAndPaginated.termine, "Lames marquées comme terminées dans les données de démonstration.")}
         </div>
 
         {filteredWsis.length === 0 && (
           <section className="rounded-[28px] border border-dashed border-gray-300 bg-white/80 px-6 py-14 text-center shadow-sm">
             <div className="mx-auto max-w-md">
-              <h2 className="text-2xl font-semibold" style={{ fontFamily: "var(--font)", color: "var(--text)" }}>Aucun resultat</h2>
+              <h2 className="text-2xl font-semibold" style={{ fontFamily: "var(--font)", color: "var(--text)" }}>Aucun résultat</h2>
               <p className="mt-3 text-sm leading-6 text-gray-500">
-              Aucun WSI ne correspond a votre recherche pour &quot;{searchTerm}&quot;. Essayez un autre identifiant ou un autre nom de patient.
+              Aucune lame ne correspond à votre recherche pour &quot;{searchTerm}&quot;. Essayez un autre identifiant ou nom de patient.
               </p>
             </div>
           </section>
         )}
-      </div>
     </div>
   );
 }

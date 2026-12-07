@@ -59,67 +59,52 @@ export default function LoginPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-white">
+    <div className="min-h-screen flex bg-[color:var(--bg)]">
       {/* LEFT SIDE - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-400 via-blue-500 to-blue-600 text-white flex-col justify-center items-center relative overflow-hidden">
+      <div className="relative hidden flex-col items-center justify-center overflow-hidden border-r border-[color:var(--border-main)] bg-[#f0f4f6] text-[color:var(--text)] lg:flex lg:w-1/2">
         {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-20 w-32 h-32 bg-white rounded-full"></div>
-          <div className="absolute bottom-20 right-20 w-24 h-24 bg-white rounded-full"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-white rounded-full"></div>
+        <div aria-hidden="true" className="absolute inset-0 opacity-40">
+          <div className="absolute left-20 top-20 h-32 w-32 rounded-full border border-blue-200"></div>
+          <div className="absolute bottom-20 right-20 h-24 w-24 rounded-full border border-blue-200"></div>
+          <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-200"></div>
         </div>
 
         <div className="relative z-10 text-center px-8">
           {/* Logo/Icon */}
           <div className="mb-8">
-            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-              <svg className="w-10 h-10 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-blue-600 text-white">
+              <svg className="h-10 w-10 text-white" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
               </svg>
             </div>
           </div>
 
-          <h1 className="text-4xl font-bold mb-4">LIMS System</h1>
-          <p className="text-xl text-blue-100 mb-8">Plateforme de Pathologie Numérique</p>
+          <h1 className="mb-3 text-3xl font-semibold tracking-tight">DataPathology</h1>
+          <p className="mb-8 text-base text-[color:var(--text3)]">LIMS · Prototype de démonstration</p>
 
-          <div className="space-y-4 text-blue-100">
+          <div className="space-y-4 text-sm text-[color:var(--text2)]">
             <div className="flex items-center justify-center space-x-3">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="h-5 w-5 text-blue-700" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-              <span>Sécurisé & Fiable</span>
+              <span>Gestion des patients et des dossiers</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="h-5 w-5 text-blue-700" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
               </svg>
-              <span>Rapide & Efficace</span>
+              <span>Suivi des demandes et traçabilité</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="h-5 w-5 text-blue-700" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"/>
               </svg>
-              <span>Technologie Avancée</span>
+              <span>Consultation de lames numériques</span>
             </div>
           </div>
 
-          {/* Standards & Compliance */}
-          <div className="mt-10 pt-8 border-t border-blue-400 border-opacity-30">
-            <p className="text-sm text-blue-100 font-semibold mb-4">Certifications & Normes</p>
-            <div className="space-y-2 text-xs text-blue-100">
-              <div className="flex items-center justify-center space-x-2">
-                <span className="inline-block w-2 h-2 bg-blue-300 rounded-full"></span>
-                <span>ISO 15189 - Laboratoires de biologie médicale</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <span className="inline-block w-2 h-2 bg-blue-300 rounded-full"></span>
-                <span>Loi 09-08 - Cadre légal marocain</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <span className="inline-block w-2 h-2 bg-blue-300 rounded-full"></span>
-                <span>HL7 - Interopérabilité santé</span>
-              </div>
-            </div>
+          <div className="mt-10 max-w-md rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-left text-xs leading-5 text-amber-900">
+            Les informations de connexion sont simulées. N&apos;utilisez aucune donnée personnelle ou clinique.
           </div>
         </div>
       </div>
@@ -129,30 +114,29 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
-            <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-600">
               <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-gray-800">LIMS System</h1>
+            <h1 className="text-2xl font-semibold text-gray-800">DataPathology</h1>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+          <div className="rounded-xl border border-[color:var(--border-main)] bg-white p-6 shadow-[var(--shadow2)] sm:p-8">
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-800 mb-2">Connexion</h2>
-              <p className="text-gray-600">
-                Connectez-vous à votre compte professionnel
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Espace laboratoire</p>
+              <h2 className="mb-2 mt-2 text-2xl font-semibold text-gray-900">Connexion</h2>
+              <p className="text-sm text-gray-600">Accédez au prototype de démonstration</p>
             </div>
 
             {/* Error Message */}
             {error && (
-              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center space-x-3">
-                <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <div className="mb-6 flex items-center space-x-3 rounded-lg border border-red-200 bg-red-50 p-4">
+                <svg className="h-5 w-5 flex-shrink-0 text-red-600" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" opacity="0"/>
                   <path d="M13 17h-2v-6h2v6zm0-10h-2v2h2V7z"/>
                 </svg>
-                <p className="text-blue-700 text-sm">{error}</p>
+                <p className="text-sm text-red-700">{error}</p>
               </div>
             )}
 
@@ -270,12 +254,7 @@ export default function LoginPage() {
                 Besoin d&apos;aide ? Contactez l&apos;administrateur système
               </p>
               <div className="space-y-2 text-xs text-gray-500">
-                <p>Système conforme aux normes :</p>
-                <div className="flex flex-wrap justify-center gap-3">
-                  <span className="px-2 py-1 bg-gray-100 rounded">ISO 15189</span>
-                  <span className="px-2 py-1 bg-gray-100 rounded">Loi 09-08</span>
-                  <span className="px-2 py-1 bg-gray-100 rounded">HL7</span>
-                </div>
+                <p>Prototype de démonstration · N&apos;utilisez pas de données réelles.</p>
               </div>
             </div>
           </div>

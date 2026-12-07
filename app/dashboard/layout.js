@@ -12,6 +12,11 @@ import {
   Globe,
   List,
   Shield,
+  Menu,
+  X,
+  Bell,
+  LogOut,
+  UserRound,
 } from "lucide-react";
 
 const NOTIFICATIONS_DATA = [
@@ -72,22 +77,22 @@ export default function DashboardLayout({ children }) {
   const unreadCount = NOTIFICATIONS_DATA.length;
 
   const headerStyle = { borderColor: "var(--border-main)" };
-  const workspaceLabelStyle = { color: "var(--brand-primary)", opacity: 100 };
+  const workspaceLabelStyle = { color: "var(--brand-primary)", opacity: 1 };
   const workspaceTextStyle = { color: "var(--text)" };
   const notificationsStyle = {
-    backgroundImage: "linear-gradient(90deg, var(--brand-primary), var(--brand-secondary))",
+    backgroundColor: "var(--brand-primary)",
   };
   const profileActiveStyle = {
-    borderColor: "rgba(37, 99, 235, 0.38)",
+    borderColor: "var(--border-main)",
     backgroundColor: "var(--surface-soft)",
     color: "var(--brand-primary)",
   };
   const profileIdleStyle = {
-    borderColor: "rgba(37, 99, 235, 0.2)",
+    borderColor: "var(--border-main)",
     color: "var(--text)",
   };
   const logoutStyle = {
-    borderColor: "rgba(37, 99, 235, 0.4)",
+    borderColor: "var(--border-main)",
     color: "var(--danger)",
     backgroundColor: "white",
   };
@@ -129,45 +134,37 @@ export default function DashboardLayout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[color:var(--bg)]">
 
       {/* SIDEBAR */}
       <aside
         onMouseEnter={() => setIsSidebarOpen(true)}
         onMouseLeave={() => setIsSidebarOpen(false)}
-        className={`fixed inset-y-0 left-0 z-30 h-screen overflow-y-auto border-r border-blue-400/30 bg-[linear-gradient(180deg,#1e3a8a_0%,#1e40af_50%,#1d4ed8_100%)] text-white shadow-2xl transition-all duration-300 ease-in-out ${
-          isSidebarOpen ? "w-72 p-6" : "w-20 p-3"
+        className={`fixed inset-y-0 left-0 z-30 h-screen overflow-y-auto border-r border-[color:var(--border-main)] bg-white text-[color:var(--text2)] transition-all duration-200 ease-in-out ${
+          isSidebarOpen ? "w-64 p-4 md:w-64" : "w-16 p-2"
         }`}
       >
-        {/* Logo Area - Adapted to carreau (square/tile) */}
-        <div className={`mb-10 flex justify-center transition-opacity duration-300 ${isSidebarOpen ? "opacity-100" : "opacity-0 hidden"}`}>
-          <div className="flex flex-col items-center rounded-2xl border border-white/15 bg-white/10 p-6 shadow-lg backdrop-blur " style={{ aspectRatio: '1 / 1', maxWidth: '260px' }}>
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-500 text-xl font-black text-white shadow-md">
+        <div className={`mb-8 flex items-center gap-3 px-2 py-2 transition-opacity duration-200 ${isSidebarOpen ? "opacity-100" : "hidden opacity-0"}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-bold text-blue-700">
               DP
-            </div>
-            <div className="mt-3 text-center">
-              <h1 className="text-sm font-bold tracking-tight text-white leading-tight">
-                DataPathology
-              </h1>
-            </div>
-            <div className="mt-2 h-0.5 w-10 rounded-full bg-white/40" />
-            <p className="mt-2 text-[10px] text-white/60 uppercase tracking-wider">LIMS</p>
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold tracking-tight text-[color:var(--text)]">DataPathology</p>
+            <p className="mt-0.5 text-xs text-[color:var(--text3)]">Espace laboratoire</p>
           </div>
         </div>
 
-        {/* Compact Logo for closed state - Carreau format */}
-        <div className={`mb-8 flex justify-center transition-opacity duration-300 ${isSidebarOpen ? "opacity-0 hidden" : "opacity-100"}`}>
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-500 text-lg font-black text-white shadow-lg ring-1 ring-white/30">
+        <div className={`mb-8 flex justify-center transition-opacity duration-200 ${isSidebarOpen ? "hidden opacity-0" : "opacity-100"}`}>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-sm font-bold text-blue-700">
             DP
           </div>
         </div>
 
-        {/* Navigation Label */}
-        <div className={`mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-white/45 transition-opacity duration-300 ${isSidebarOpen ? "px-3 opacity-100" : "px-0 text-center opacity-0 hidden"}`}>
+        <div className={`mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--text4)] transition-opacity duration-200 ${isSidebarOpen ? "px-2 opacity-100" : "hidden opacity-0"}`}>
           Navigation
         </div>
 
-        <nav className="relative z-10 space-y-2">
+        <nav className="relative z-10 space-y-1">
           {navItems.map((item) => {
             const isActive = isActiveLink(item.href);
             const Icon = item.icon;
@@ -176,18 +173,21 @@ export default function DashboardLayout({ children }) {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => {
+                  if (window.innerWidth < 768) setIsSidebarOpen(false);
+                }}
                 title={!isSidebarOpen ? item.label : undefined}
-                className={`group relative flex items-center overflow-hidden rounded-2xl transition-all duration-200 ${
-                  isSidebarOpen ? "px-4 py-3 text-sm font-medium" : "px-0 py-3 justify-center"
+                className={`group relative flex items-center overflow-hidden rounded-lg transition-colors duration-150 ${
+                  isSidebarOpen ? "px-3 py-2.5 text-sm font-medium" : "justify-center px-0 py-2.5"
                 } ${
                   isActive
-                    ? "bg-white/15 text-white shadow-lg ring-1 ring-white/20"
-                    : "text-white/78 hover:bg-white/10 hover:text-white"
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-[color:var(--text2)] hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--text)]"
                 }`}
               >
                 <Icon
                   size={20}
-                  className={`shrink-0 transition-transform duration-200 ${isSidebarOpen ? "mr-3" : ""} ${isActive ? "text-blue-300" : ""}`}
+                  className={`shrink-0 transition-colors duration-150 ${isSidebarOpen ? "mr-3" : ""} ${isActive ? "text-blue-700" : "text-[color:var(--text3)]"}`}
                 />
                 <span
                   className={`relative z-10 whitespace-nowrap transition-all duration-300 ${
@@ -199,13 +199,13 @@ export default function DashboardLayout({ children }) {
                 {isActive && isSidebarOpen && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-2 left-1 w-1 rounded-full bg-blue-300"
+                    className="pointer-events-none absolute inset-y-2 left-0 w-0.5 rounded-full bg-blue-600"
                   />
                 )}
                 {isActive && !isSidebarOpen && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-2 bottom-1 h-0.5 rounded-full bg-blue-300"
+                    className="pointer-events-none absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-blue-600"
                   />
                 )}
               </Link>
@@ -214,31 +214,50 @@ export default function DashboardLayout({ children }) {
         </nav>
       </aside>
 
+      {isSidebarOpen && (
+        <button
+          type="button"
+          className="fixed inset-0 z-20 bg-slate-950/20 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-label="Fermer le menu"
+        />
+      )}
+
       {/* MAIN */}
-      <div className={`min-h-screen transition-all duration-300 ease-in-out ${isSidebarOpen ? "pl-72" : "pl-20"}`}>
-        <div className="min-w-0 flex min-h-screen flex-col bg-white">
+      <div className={`min-h-screen pl-16 transition-all duration-200 ease-in-out ${isSidebarOpen ? "md:pl-64" : "md:pl-16"}`}>
+        <div className="flex min-h-screen min-w-0 flex-col">
 
           {/* navbar */}
           <header
-            className="flex items-center justify-between gap-4 border-b bg-white/90 px-6 py-4 shadow-sm backdrop-blur"
+            className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b bg-white px-4 py-3 md:px-8"
             style={headerStyle}
           >
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em]" style={workspaceLabelStyle}>Workspace</p>
-              <p className="text-sm" style={workspaceTextStyle}>Bienvenue dans votre espace LIMS</p>
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen((open) => !open)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[color:var(--border-main)] text-[color:var(--text2)] hover:bg-[color:var(--surface-soft)] md:hidden"
+              aria-label={isSidebarOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={isSidebarOpen}
+            >
+              {isSidebarOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+            <div className="min-w-0">
+              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] md:block" style={workspaceLabelStyle}>DataPathology</p>
+              <p className="truncate text-sm font-medium" style={workspaceTextStyle}>Espace laboratoire</p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
 
               {/* NOTIFICATIONS BUTTON */}
               <div className="relative">
                 <button
                   onClick={handleNotifClick}
-                  className="relative rounded-2xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 cursor-pointer"
+                  className="relative inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 sm:px-3 md:px-4 md:text-sm"
                   style={notificationsStyle}
                 >
-                  Notifications
+                  <Bell size={16} aria-hidden="true" />
+                  <span className="hidden sm:inline">Notifications</span>
                   {unreadCount > 0 && (
-                    <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-400 text-xs font-bold text-white shadow-md ring-2 ring-white">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white ring-2 ring-white">
                       {unreadCount}
                     </span>
                   )}
@@ -329,34 +348,36 @@ export default function DashboardLayout({ children }) {
               {/* PROFILE LINK */}
               <Link
                 href="/dashboard/profile"
-                className={`rounded-2xl border px-4 py-2 text-sm font-medium transition cursor-pointer ${
+                className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium transition sm:px-3 md:px-4 md:text-sm ${
                   isActiveLink("/dashboard/profile")
                     ? "bg-white shadow-sm"
                     : "bg-white"
                 }`}
                 style={isActiveLink("/dashboard/profile") ? profileActiveStyle : profileIdleStyle}
               >
-                Profile
+                <UserRound size={15} aria-hidden="true" />
+                <span className="hidden sm:inline">Profil</span>
               </Link>
 
               {/* LOGOUT BUTTON */}
               <button
                 onClick={handleLogout}
-                className="rounded-2xl border px-4 py-2 text-sm font-medium transition hover:bg-[color:var(--danger-soft)] cursor-pointer"
+                className="flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium transition hover:bg-[color:var(--danger-soft)] sm:px-3 md:px-4 md:text-sm"
                 style={logoutStyle}
               >
-                Deconnexion
+                <LogOut size={15} aria-hidden="true" />
+                <span className="hidden sm:inline">Déconnexion</span>
               </button>
             </div>
           </header>
 
           {/* PAGE CONTENT */}
-          <main className="p-2 flex-1 ">
+          <main className="flex-1 p-4 md:p-8">
             {children}
           </main>
 
           {/* FOOTER */}
-          <footer className="border-t bg-white px-6 py-6" style={footerStyle}>
+          <footer className="border-t bg-white px-4 py-5 md:px-8" style={footerStyle}>
             <div className="mx-auto flex flex-col gap-4 md:flex-row md:items-center md:justify-between ">
               <p className="text-sm" style={footerTextStyle}>© 2026 DataPathology. Tous droits réservés.</p>
               <div className="flex flex-wrap items-center gap-4 text-sm">
